@@ -4,6 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Cloud Deep Radio — Cassette Deck FM</title>
+  <!-- Open Graph / Telegram Link Preview Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Cloud Deep Radio" />
+  <meta property="og:title" content="Cloud Deep Radio — 90s Cassette FM Deck" />
+  <meta property="og:description" content="Прямой эфир @cloud_deep_music: кассетный приемник 90-х с живым FM-тюнером и уникальными кассетами." />
+  <meta property="og:image" content="https://placehold.co/1200x630/1c1d20/f97316?text=CLOUD+DEEP+RADIO+%E2%80%A2+LIVE+FM+DECK" />
+  <meta name="twitter:card" content="summary_large_image" />
   <!-- Official Telegram Mini App SDK -->
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -401,29 +408,153 @@
     .eq-bar:nth-child(3) { animation-delay: 0.34s; animation-duration: 0.8s; }
     .eq-paused .eq-bar { animation-play-state: paused; transform: scaleY(0.3); }
 
-    .tuner-groove {
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(180deg, #1b1c1e 0%, #34363a 100%);
-      box-shadow:
-        inset 0 2px 4px rgba(0, 0, 0, 0.85),
-        0 1px 0 rgba(255, 255, 255, 0.38);
+    /* Designer Stepped Rotary/Detent Station Selector (Brushed Aluminum + Tactile Play Knob) */
+    .station-detent-rail {
       position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
       cursor: pointer;
     }
 
-    .tuner-needle {
+    .station-detent-slot {
       position: absolute;
-      top: 1px;
-      bottom: 1px;
-      width: 14px;
-      border-radius: 3px;
-      background: linear-gradient(90deg, #ff7e36 0%, #e55312 50%, #ff8b47 100%);
+      inset-inline: 11px;
+      top: 50%;
+      height: 5px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #18191c 0%, #2e3035 100%);
       box-shadow:
-        0 0 10px rgba(238, 92, 24, 0.85),
-        inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      transform: translateX(-50%);
+        inset 0 1.5px 3px rgba(0, 0, 0, 0.9),
+        0 1px 0 rgba(255, 255, 255, 0.42);
       pointer-events: none;
+    }
+
+    .station-detent-pip {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #18191c;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.95);
+      transition: all 160ms ease;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .station-detent-pip.is-passed {
+      background: rgba(234, 88, 12, 0.65);
+      border-color: rgba(251, 146, 60, 0.7);
+    }
+
+    .station-detent-pip.is-current {
+      opacity: 0;
+    }
+
+    .station-knob {
+      position: absolute;
+      top: 50%;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background:
+        radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0.18) 38%, transparent 65%),
+        conic-gradient(from 35deg, #b8bcc2, #eef0f3, #9ca0a6, #e5e7eb, #8f9399, #d4d7dc, #b8bcc2);
+      border: 1.5px solid #1e2024;
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        0 1px 2px rgba(0, 0, 0, 0.65),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95),
+        inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 5;
+      pointer-events: none;
+      transition: left 210ms cubic-bezier(0.22, 1.28, 0.42, 1), transform 120ms ease, box-shadow 150ms ease;
+    }
+
+    .station-knob::before {
+      content: '';
+      position: absolute;
+      inset: 2.5px;
+      border-radius: 50%;
+      border: 1px dashed rgba(30, 32, 36, 0.32);
+      pointer-events: none;
+    }
+
+    .station-knob.is-grabbing {
+      transform: translate(-50%, -50%) scale(1.1);
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.62),
+        0 0 0 2px rgba(249, 115, 22, 0.45),
+        inset 0 1px 1px rgba(255, 255, 255, 0.95);
+    }
+
+    .station-knob-play {
+      width: 9px;
+      height: 9px;
+      margin-left: 1.5px;
+      color: #ea580c;
+      filter: drop-shadow(0 0.5px 0 rgba(255, 255, 255, 0.85));
+      transition: color 180ms ease, filter 180ms ease;
+    }
+
+    .station-knob.is-live .station-knob-play {
+      color: #ff5500;
+      filter: drop-shadow(0 0 4px rgba(255, 94, 0, 0.65));
+    }
+
+    .detent-num-btn {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transform: translateX(-50%);
+      min-width: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 2px;
+      padding: 0 2px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.72);
+      transition: color 150ms ease, transform 120ms ease;
+    }
+
+    .detent-num-btn:hover {
+      color: #ffffff;
+    }
+
+    .detent-num-btn:active {
+      transform: translateX(-50%) scale(0.92);
+    }
+
+    .detent-num-btn.is-active {
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(255, 115, 36, 0.85), 0 1px 1px rgba(0, 0, 0, 0.6);
+    }
+
+    .detent-num-btn.is-active .detent-tick {
+      height: 6px;
+      background: #ff6a1f;
+      box-shadow: 0 0 5px #ff6a1f;
+    }
+
+    .detent-tick {
+      width: 1.5px;
+      height: 4px;
+      border-radius: 1px;
+      background: rgba(255, 255, 255, 0.42);
+      transition: all 150ms ease;
     }
 
     .scroll-clean::-webkit-scrollbar {
@@ -749,16 +880,25 @@
 
               <!-- Live FM Analog Tuner Scale (0-9) -->
               <div class="mb-2 select-none">
-                <div id="tunerScale" class="flex items-end justify-between px-1 mb-1 text-[10px] font-mono-tech text-white/75 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"></div>
+                <div id="tunerScale" class="relative h-6 mb-0.5 text-[10px] font-mono-tech text-white/75 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"></div>
 
-                <div id="tunerTrack" class="tuner-groove touch-none">
-                  <div id="tunerProgressGlow" class="absolute left-0 top-0 bottom-0 rounded-full bg-gradient-to-r from-orange-600/35 to-orange-500/75 pointer-events-none" style="width: 4%;"></div>
-                  <div id="tunerNeedle" class="tuner-needle" style="left: 4%;"></div>
+                <div id="tunerTrack" class="station-detent-rail touch-none" role="slider" aria-label="Channel Selector">
+                  <div class="station-detent-slot">
+                    <div id="tunerProgressGlow" class="h-full rounded-full bg-gradient-to-r from-orange-600/45 to-orange-500/85 transition-all duration-200" style="width: 0%;"></div>
+                  </div>
+                  <div id="tunerDetentPips" class="absolute inset-x-[12px] inset-y-0 pointer-events-none"></div>
+                  <div class="absolute inset-x-[12px] inset-y-0 pointer-events-none">
+                    <div id="tunerNeedle" class="station-knob" style="left: 0%;">
+                      <svg class="station-knob-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                        <path d="M2.5 1.6L10.4 6L2.5 10.4V1.6Z"/>
+                      </svg>
+                    </div>
+                  </div>
                 </div>
 
                 <div class="flex items-center justify-between mt-1 text-[11px] font-mono-tech text-white/90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
                   <span id="deckCurrentTime">0:00</span>
-                  <span id="deckAudioBadge" class="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-black/20 text-white/75">FM TUNER • ТЯНИ ШКАЛУ</span>
+                  <span id="deckAudioBadge" class="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-black/20 text-white/75">CH 01 • СЕЛЕКТОР ВОЛН</span>
                   <span id="deckTotalTime">88.5 FM</span>
                 </div>
               </div>
@@ -942,9 +1082,24 @@
 
             <div id="shareCassettePreview" class="w-[210px] mx-auto my-2 cassette-shadow"></div>
 
-            <div class="text-center mt-2 mb-4">
+            <div class="text-center mt-2 mb-3">
               <div id="shareTrackTitle" class="text-sm font-bold text-white truncate">Space</div>
               <div id="shareTrackArtist" class="text-xs text-white/60 truncate mt-0.5">Эмбиент • SomaFM Space Station</div>
+            </div>
+
+            <!-- Direct Mini App Link Field (Auto-detected or saved once from @BotFather) -->
+            <div class="mb-3">
+              <div class="flex items-center justify-between mb-1">
+                <label for="shareAppUrlInput" class="text-[10px] uppercase tracking-wider text-white/50 font-mono-tech" data-i18n="shareAppUrlLabel">Ссылка на приложение</label>
+                <span id="shareUrlStatusBadge" class="text-[9px] font-mono-tech text-emerald-400/90">DIRECT APP</span>
+              </div>
+              <input
+                id="shareAppUrlInput"
+                type="url"
+                oninput="saveCustomAppShareUrl(this.value)"
+                placeholder="https://t.me/your_bot/radio"
+                class="w-full px-3 py-1.5 rounded-xl bg-black/35 border border-white/15 text-[11px] text-white/90 font-mono-tech focus:outline-none focus:border-sky-400"
+              />
             </div>
 
             <div class="space-y-2">
@@ -1091,11 +1246,12 @@
         navStations: 'Волны',
         navFavorites: 'Избранное',
         skinBtn: 'Скин',
-        tunerHint: 'FM TUNER • ТЯНИ ШКАЛУ',
+        tunerHint: 'FM SELECTOR • ЩЕЛКАЙ ВОЛНЫ',
         tuningHint: 'ПОДКЛЮЧЕНИЕ К ЭФИРУ...',
         queueTitle: 'Все волны эфира',
         closeBtn: 'Закрыть',
         shareHeading: 'Поделиться волной',
+        shareAppUrlLabel: 'Ссылка на приложение',
         shareTgBtn: 'Отправить в Telegram',
         shareCopyBtn: 'Скопировать текст и ссылку',
         addModalTitle: 'Добавить радио-волну',
@@ -1125,152 +1281,27 @@
         toastFavRem: 'Убрано из избранного',
         toastCopied: 'Ссылка скопирована в буфер',
         toastCopyErr: 'Не удалось скопировать ссылку',
+        toastSetAppUrlFirst: 'Впиши свою ссылку из @BotFather (t.me/бот/app) в поле выше',
+        toastHttpsRequired: 'Нужна защищённая https:// ссылка (http:// блокируется в Telegram)',
+        toastDuplicateStream: 'Эта радиоволна уже добавлена в эфир',
         toastInvalidUrl: 'Укажите название и корректную https:// ссылку',
         toastAdded: (name) => `Волна добавлена: ${name}`,
         toastRemovedCustom: 'Пользовательская волна удалена',
-        shareMessage: (title, desc) => `Слушаю радиоволну "${title} (${desc})" на кассетном приемнике Cloud Deep Radio`,
-        langSwitched: 'Язык: Русский'
-      },
-      en: {
-        asideBadge: 'Live FM • Zero VPS',
-        asideDesc: 'Tactile 90s cassette internet radio for @cloud_deep_music: live HTTPS radio streams, unique cassette designs & instant Telegram Mini App.',
-        asideCard1Title: '1. Unique Cassette per Radio Station',
-        asideCard1Body: 'Procedural SVG engine crafts a distinct shell, sticker template & tape formula for every live wave.',
-        asideCard2Title: '2. Live Analog FM Tuner 0–9',
-        asideCard2Body: 'Drag the glowing orange needle on the brushed aluminum deck to tune between stations like a 90s stereo!',
-        asideAddStream: 'Add Radio Stream URL',
-        asideOpenDeck: 'Open Deck',
-        sfxOn: 'Clicks: ON',
-        sfxOff: 'Clicks: OFF',
-        addStreamTitle: 'Add radio stream',
-        openDeckHint: 'Tap to open the brushed aluminum deck',
-        randomWaveBtn: 'RANDOM WAVE',
-        stationsHeading: 'All Stations',
-        searchPlaceholder: 'Station, genre, frequency (80s, Space...)',
-        searchEmpty: 'No radio stations match your search',
-        chipAll: 'All',
-        chipAmbient: '#Ambient',
-        chipChill: '#Chill',
-        chipRetro: '#RetroHits',
-        chipCustom: '#MyStreams',
-        favHeading: 'Favorites',
-        favSubtitle: 'Your favorite radio cassettes',
-        favEmptyTitle: 'Your cassette shelf is empty',
-        favEmptyDesc: 'Tap ♥ next to any live station in Stations or on the deck — its unique cassette will be saved right here.',
-        favGoRadio: 'Browse Stations',
-        addStreamShort: 'Stream',
-        openDeckLabel: 'Open deck ▲',
-        navDeck: 'Deck',
-        navStations: 'Stations',
-        navFavorites: 'Favorites',
-        skinBtn: 'Skin',
-        tunerHint: 'FM TUNER • DRAG DIAL',
-        tuningHint: 'TUNING LIVE STREAM...',
-        queueTitle: 'All Live Stations',
-        closeBtn: 'Close',
-        shareHeading: 'Share Radio Wave',
-        shareTgBtn: 'Send in Telegram',
-        shareCopyBtn: 'Copy Text & Link',
-        addModalTitle: 'Add Radio Station',
-        addModalDesc: 'Paste a direct HTTPS stream URL (MP3 / AAC) — it will be saved locally with its own unique cassette design.',
-        addLabelName: 'Station Name',
-        addLabelGenre: 'Genre / Vibe',
-        addLabelUrl: 'HTTPS Stream URL',
-        addPlaceholderName: 'e.g. Deep House FM',
-        addPlaceholderGenre: 'Electronic, late night chill',
-        addSubmitBtn: 'Add Station to Tuner',
-        defaultCustomGenre: 'Custom Live FM Stream',
-        stationsUnit: (n) => `${n} ${n === 1 ? 'station' : 'stations'}`,
-        favCountSub: (n) => n === 0 ? 'Your favorite radio cassettes' : `${n} favorite ${n === 1 ? 'cassette' : 'cassettes'} on shelf`,
-        toastStreamErr: 'Stream temporarily unavailable — try another wave',
-        toastSkin: (tpl, sh) => `Skin: ${tpl} • ${sh}`,
-        toastRandomWave: (name) => `Tuned to: ${name}`,
-        toastShuffleOn: 'Random wave mode: ON',
-        toastShuffleOff: 'Random wave mode: OFF',
-        toastSleepSet: (m) => `Sleep timer: ${m} min`,
-        toastSleepOff: 'Sleep timer: OFF',
-        toastSleepDone: 'Sleep timer ended • Radio paused',
-        toastWarmthOn: 'Analog tape hiss: ON',
-        toastWarmthOff: 'Analog tape hiss: OFF',
-        toastSfxOn: 'Mechanical clicks ON',
-        toastSfxOff: 'Mechanical clicks OFF',
-        toastFavAdd: 'Cassette saved to Favorites ♥',
-        toastFavRem: 'Removed from Favorites',
+// ... existing code ... -->
         toastCopied: 'Copied to clipboard',
         toastCopyErr: 'Failed to copy link',
+        toastSetAppUrlFirst: 'Enter your @BotFather Mini App link (t.me/bot/app) above first',
+        toastHttpsRequired: 'Use a secure https:// stream URL (http:// is blocked in Telegram)',
+        toastDuplicateStream: 'This radio stream is already in your list',
         toastInvalidUrl: 'Enter a name and valid https:// stream URL',
         toastAdded: (name) => `Station added: ${name}`,
         toastRemovedCustom: 'Custom station removed',
-        shareMessage: (title, desc) => `Listening live to "${title} (${desc})" on Cloud Deep Radio Cassette Deck`,
-        langSwitched: 'Language: English'
-      },
-      zh: {
-        asideBadge: '在线电台 • 无需服务器',
-        asideDesc: '专为 @cloud_deep_music 打造的90年代磁带网络收音机：HTTPS实时广播流、专属磁带设计，支持 Telegram 小程序即开即听。',
-        asideCard1Title: '1. 每个电台拥有专属磁带',
-        asideCard1Body: '程序化引擎为每一个在线电台自动生成独特外壳、贴纸版式与磁带规格。',
-        asideCard2Title: '2. 0–9 拟真模拟 FM 调谐器',
-        asideCard2Body: '在拉丝铝面板上拖动橙色指针，像90年代随身听一样丝滑换台！',
-        asideAddStream: '添加自定义电台链接',
-        asideOpenDeck: '打开磁带机',
-        sfxOn: '机械音效: 开',
-        sfxOff: '机械音效: 关',
-        addStreamTitle: '添加电台流',
-        openDeckHint: '点击打开拉丝铝磁带收音机',
-        randomWaveBtn: '随机电台',
-        stationsHeading: '全部电台',
-        searchPlaceholder: '搜索电台、风格或频率 (80s, Space...)',
-        searchEmpty: '未找到匹配的电台频道',
-        chipAll: '全部',
-        chipAmbient: '#氛围',
-        chipChill: '#舒缓',
-        chipRetro: '#复古金曲',
-        chipCustom: '#我的电台',
-        favHeading: '收藏夹',
-        favSubtitle: '你收藏的电台磁带架',
-        favEmptyTitle: '磁带架上还没有收藏',
-        favEmptyDesc: '点击任意电台旁边的 ♥ 即可将其专属磁带收藏到这里，随时一键插带收听。',
-        favGoRadio: '浏览电台列表',
-        addStreamShort: '添加流',
-        openDeckLabel: '打开磁带机 ▲',
-        navDeck: '磁带机',
-        navStations: '电台',
-        navFavorites: '收藏',
-        skinBtn: '换肤',
-        tunerHint: 'FM 调谐器 • 拖动换台',
-        tuningHint: '正在连接实时电台...',
-        queueTitle: '全部在线电台',
-        closeBtn: '关闭',
-        shareHeading: '分享电台频道',
-        shareTgBtn: '发送到 Telegram',
-        shareCopyBtn: '复制文案和链接',
-        addModalTitle: '添加在线电台',
-        addModalDesc: '粘贴直接的 HTTPS 音频流链接（MP3 / AAC），电台将保存在本地并获得专属磁带外观。',
-        addLabelName: '电台名称',
-        addLabelGenre: '音乐风格 / 简介',
-        addLabelUrl: 'HTTPS 直播流链接',
-        addPlaceholderName: '例如：Deep House FM',
-        addPlaceholderGenre: '深夜电子、轻松氛围',
-        addSubmitBtn: '添加到电台列表',
-        defaultCustomGenre: '自定义在线 FM 电台',
-        stationsUnit: (n) => `${n} 个电台`,
-        favCountSub: (n) => n === 0 ? '你收藏的电台磁带架' : `已收藏 ${n} 盘专属电台磁带`,
-        toastStreamErr: '当前电台信号暂不可用，请切换其他频道',
-        toastSkin: (tpl, sh) => `磁带外观：${tpl} • ${sh}`,
-        toastRandomWave: (name) => `正在收听：${name}`,
-        toastShuffleOn: '随机换台模式：开',
-        toastShuffleOff: '随机换台模式：关',
-        toastSleepSet: (m) => `睡眠定时：${m} 分钟`,
-        toastSleepOff: '睡眠定时：关闭',
-        toastSleepDone: '睡眠定时结束 • 已暂停播放',
-        toastWarmthOn: '模拟磁带底噪：开',
-        toastWarmthOff: '模拟磁带底噪：关',
-        toastSfxOn: '机械按键音效：开',
-        toastSfxOff: '机械按键音效：关',
-        toastFavAdd: '已收藏到磁带架 ♥',
-        toastFavRem: '已取消收藏',
+// ... existing code ... -->
         toastCopied: '已复制到剪贴板',
         toastCopyErr: '复制失败',
+        toastSetAppUrlFirst: '请先在上方填写 @BotFather 生成的小程序链接 (t.me/bot/app)',
+        toastHttpsRequired: '请使用安全的 https:// 音频流链接（Telegram 会拦截 http://）',
+        toastDuplicateStream: '该电台链接已在列表中',
         toastInvalidUrl: '请填写电台名称和有效的 https:// 链接',
         toastAdded: (name) => `已添加电台：${name}`,
         toastRemovedCustom: '已删除自定义电台',
@@ -1489,13 +1520,13 @@
 
     const state = {
       lang: detectInitialLanguage(),
-      activeTab: 'deck', // 'deck' | 'stations' | 'favorites'
+      activeTab: 'deck',
       currentStationId: 'st-space',
       isPlaying: false,
-      streamStatus: 'standby', // 'standby' | 'tuning' | 'live' | 'error'
+      streamStatus: 'standby',
       airTimeSeconds: 0,
       isShuffle: false,
-      sleepMinutes: 0, // 0 | 15 | 30 | 60
+      sleepMinutes: 0,
       sleepEndsAt: 0,
       tapeWarmth: false,
       mechanicalSfx: true,
@@ -1528,13 +1559,13 @@
     function getDialRatioForStation(station) {
       const idx = ALL_STATIONS.findIndex(s => s.id === (station ? station.id : state.currentStationId));
       const total = Math.max(1, ALL_STATIONS.length);
-      if (total <= 1 || idx < 0) return 0.5;
-      return Math.max(0.04, Math.min(0.96, idx / (total - 1)));
+      if (total <= 1 || idx < 0) return 0;
+      return Math.max(0, Math.min(1, idx / (total - 1)));
     }
 
     /**
      * ============================================================================
-     * 4. LIVE HTTPS RADIO STREAMING ENGINE + MECHANICAL WALKMAN SFX
+     * 4. LIVE HTTPS RADIO STREAMING ENGINE + MECHANICAL DETENT SFX
      * ============================================================================
      */
     class LiveRadioDeckEngine {
@@ -1639,13 +1670,50 @@
         try {
           this.initContext();
           const now = this.ctx.currentTime;
+
+          if (type === 'detent') {
+            const len = Math.floor(this.ctx.sampleRate * 0.016);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.16));
+            }
+            const src = this.ctx.createBufferSource();
+            src.buffer = buf;
+
+            const hp = this.ctx.createBiquadFilter();
+            hp.type = 'bandpass';
+            hp.frequency.value = 3900;
+            hp.Q.value = 2.6;
+
+            const gain = this.ctx.createGain();
+            gain.gain.value = 0.34;
+            src.connect(hp);
+            hp.connect(gain);
+            gain.connect(this.ctx.destination);
+            src.start(now);
+
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1650, now);
+            osc.frequency.exponentialRampToValueAtTime(520, now + 0.018);
+            oscGain.gain.setValueAtTime(0.2, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+            osc.connect(oscGain);
+            oscGain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.022);
+            return;
+          }
+
           const isStatic = type === 'tune';
-          const len = Math.floor(this.ctx.sampleRate * (isStatic ? 0.11 : type === 'eject' ? 0.09 : 0.045));
+          const len = Math.floor(this.ctx.sampleRate * (isStatic ? 0.07 : type === 'eject' ? 0.09 : 0.045));
           const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
           const d = buf.getChannelData(0);
           for (let i = 0; i < len; i++) {
             const env = isStatic
-              ? Math.sin((i / len) * Math.PI) * 0.45
+              ? Math.sin((i / len) * Math.PI) * 0.42
               : Math.exp(-i / (len * 0.18));
             d[i] = (Math.random() * 2 - 1) * env;
           }
@@ -1655,8 +1723,8 @@
 
           const filter = this.ctx.createBiquadFilter();
           filter.type = 'bandpass';
-          filter.frequency.value = isStatic ? 2900 : type === 'press' ? 1450 : type === 'eject' ? 920 : 2100;
-          filter.Q.value = isStatic ? 0.9 : 1.6;
+          filter.frequency.value = isStatic ? 3100 : type === 'press' ? 1450 : type === 'eject' ? 920 : 2100;
+          filter.Q.value = isStatic ? 1.1 : 1.6;
 
           const gain = this.ctx.createGain();
           gain.gain.value = isStatic ? 0.16 : type === 'eject' ? 0.34 : 0.26;
@@ -2112,7 +2180,7 @@
       state.lang = lang;
       document.documentElement.lang = lang;
       persistUserPrefs();
-      state.lastDeckStationId = null; // refresh cassette label language too
+      state.lastDeckStationId = null;
       applyTranslations();
       renderAll();
       if (!silent) {
@@ -2148,7 +2216,6 @@
       const sfxBtn = document.getElementById('desktopSfxToggle');
       if (sfxBtn) sfxBtn.textContent = state.mechanicalSfx ? t('sfxOn') : t('sfxOff');
 
-      // Highlight active language buttons (mobile header + desktop panel)
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.getAttribute('data-lang-btn') === state.lang;
         btn.classList.toggle('is-active', active);
@@ -2229,6 +2296,7 @@
       const station = getCurrentStation();
       const design = getStationCassetteDesign(station);
       const prog = getDialRatioForStation(station);
+      const stIdx = Math.max(0, ALL_STATIONS.findIndex(s => s.id === station.id));
 
       const mount = document.getElementById('verticalCassetteMount');
       if (state.lastDeckStationId !== station.id || !mount.innerHTML.trim()) {
@@ -2271,7 +2339,7 @@
       document.getElementById('deckTotalTime').textContent = station.freq || 'LIVE FM';
       document.getElementById('deckAudioBadge').textContent = state.streamStatus === 'tuning'
         ? t('tuningHint')
-        : t('tunerHint');
+        : `CH ${String(stIdx + 1).padStart(2, '0')} • ${t('tunerHint')}`;
 
       document.getElementById('deckCenterIconTop').innerHTML = state.isPlaying
         ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
@@ -2297,6 +2365,7 @@
       likeBtn.classList.toggle('text-orange-500', isFav);
       likeBtn.classList.toggle('text-zinc-900/80', !isFav);
 
+      initTunerScale();
       updateProgressUI();
     }
 
@@ -2312,7 +2381,10 @@
       if (tunerGlow) tunerGlow.style.width = pct;
 
       const tunerNeedle = document.getElementById('tunerNeedle');
-      if (tunerNeedle) tunerNeedle.style.left = pct;
+      if (tunerNeedle) {
+        tunerNeedle.style.left = pct;
+        tunerNeedle.classList.toggle('is-live', state.isPlaying);
+      }
 
       const curTimeEl = document.getElementById('deckCurrentTime');
       if (curTimeEl) curTimeEl.textContent = formatTime(state.airTimeSeconds);
@@ -2511,6 +2583,10 @@
      * ============================================================================
      */
     function switchTab(tabName, silent = false) {
+      if (!silent && tabName !== 'deck' && state.activeTab === tabName) {
+        tabName = 'deck';
+      }
+
       if (!silent) audioEngine.playMechanicalClick('tick');
       state.activeTab = tabName;
 
@@ -2540,7 +2616,6 @@
         el.classList.toggle('text-white/50', !active);
       });
 
-      // Docked mini-player only shows on Stations / Favorites tabs
       const miniBar = document.getElementById('miniPlayerBar');
       if (miniBar) {
         miniBar.classList.toggle('hidden', tabName === 'deck');
@@ -2570,7 +2645,7 @@
       const station = ALL_STATIONS.find(s => s.id === stationId) || ALL_STATIONS[0];
       if (!station) return;
 
-      audioEngine.playMechanicalClick(isDialTune ? 'tune' : 'press');
+      audioEngine.playMechanicalClick(isDialTune ? 'detent' : 'press');
       state.currentStationId = station.id;
       state.airTimeSeconds = 0;
       state.isPlaying = true;
@@ -2748,7 +2823,6 @@
 
         if (!dragging) {
           if (dy <= 0) {
-            // Upward swipe cancels downward dismiss when inside the scrollable list
             if (!startedInHeader) active = false;
             return;
           }
@@ -2793,7 +2867,6 @@
         }
       };
 
-      // Touch swipe on header & top of the list
       drawer.addEventListener('touchstart', (e) => {
         if (!e.touches[0] || e.target.closest('button')) return;
         const fromHeader = Boolean(e.target.closest('#queueDrawerHeader'));
@@ -2811,7 +2884,6 @@
       drawer.addEventListener('touchend', endGesture);
       drawer.addEventListener('touchcancel', endGesture);
 
-      // Mouse drag on header for desktop testing
       header.addEventListener('mousedown', (e) => {
         if (e.target.closest('button')) return;
         beginGesture(e.clientX, e.clientY, true);
@@ -2833,6 +2905,89 @@
      * ============================================================================
      */
     let shareStationRef = null;
+    const DEFAULT_FALLBACK_APP_URL = 'https://t.me/cloud_deep_radio_bot/radio';
+
+    function isEphemeralPreviewUrl(url) {
+      if (!url) return true;
+      return /^blob:/i.test(url) ||
+        /^file:/i.test(url) ||
+        /scf\.usercontent\.goog/i.test(url) ||
+        /localhost|127\.0\.0\.1/i.test(url);
+    }
+
+    function getSavedAppShareUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromParam = (params.get('app') || '').trim();
+        if (fromParam && /^https:\/\/t\.me\//i.test(fromParam)) {
+          localStorage.setItem('cloud_deep_app_share_url_v1', fromParam);
+          return fromParam;
+        }
+        const saved = (localStorage.getItem('cloud_deep_app_share_url_v1') || '').trim();
+        if (saved && !isEphemeralPreviewUrl(saved)) return saved;
+      } catch (e) {}
+
+      const currentHref = window.location.href || '';
+      if (!isEphemeralPreviewUrl(currentHref)) {
+        return currentHref.split('#')[0].split('?')[0];
+      }
+      return '';
+    }
+
+    function updateShareUrlBadge(rawUrl) {
+      const badge = document.getElementById('shareUrlStatusBadge');
+      if (!badge) return;
+      const val = (rawUrl || '').trim();
+      if (!val || isEphemeralPreviewUrl(val)) {
+        badge.textContent = 'SET @BOTFATHER URL';
+        badge.className = 'text-[9px] font-mono-tech text-amber-400/95';
+      } else if (/^https:\/\/t\.me\//i.test(val)) {
+        badge.textContent = 'TG MINI APP • OG';
+        badge.className = 'text-[9px] font-mono-tech text-emerald-400/95';
+      } else {
+        badge.textContent = 'READY • OG CARD';
+        badge.className = 'text-[9px] font-mono-tech text-sky-400/95';
+      }
+    }
+
+    function saveCustomAppShareUrl(val) {
+      const trimmed = (val || '').trim();
+      updateShareUrlBadge(trimmed);
+      try {
+        if (!trimmed || isEphemeralPreviewUrl(trimmed)) {
+          localStorage.removeItem('cloud_deep_app_share_url_v1');
+        } else {
+          localStorage.setItem('cloud_deep_app_share_url_v1', trimmed);
+        }
+      } catch (e) {}
+    }
+
+    function resolveAppShareLink(station) {
+      const inputEl = document.getElementById('shareAppUrlInput');
+      const raw = ((inputEl && inputEl.value) || getSavedAppShareUrl() || '').trim();
+
+      if (!raw || isEphemeralPreviewUrl(raw)) {
+        return { url: '', isReady: false };
+      }
+
+      const cleanBase = raw.split('#')[0];
+
+      if (/^https?:\/\/t\.me\//i.test(cleanBase)) {
+        const baseNoQuery = cleanBase.split('?')[0].replace(/\/+$/, '');
+        return {
+          url: `${baseNoQuery}?startapp=${encodeURIComponent(station.id)}`,
+          isReady: true
+        };
+      }
+
+      try {
+        const u = new URL(cleanBase);
+        u.searchParams.set('station', station.id);
+        return { url: u.toString(), isReady: true };
+      } catch (e) {
+        return { url: '', isReady: false };
+      }
+    }
 
     function openShareModal(stationId) {
       audioEngine.playMechanicalClick('tick');
@@ -2848,6 +3003,15 @@
         progress: 0.35,
         idPrefix: 'share'
       });
+
+      const urlInput = document.getElementById('shareAppUrlInput');
+      if (urlInput) {
+        const resolved = getSavedAppShareUrl();
+        urlInput.value = resolved;
+        urlInput.placeholder = DEFAULT_FALLBACK_APP_URL;
+        updateShareUrlBadge(resolved);
+      }
+
       document.getElementById('shareModal').classList.remove('hidden');
     }
 
@@ -2858,9 +3022,16 @@
 
     function shareToTelegramChat() {
       const st = shareStationRef || getCurrentStation();
-      const channelUrl = 'https://t.me/cloud_deep_music';
+      const resolved = resolveAppShareLink(st);
+      if (!resolved.isReady) {
+        showToast(t('toastSetAppUrlFirst'));
+        const urlInput = document.getElementById('shareAppUrlInput');
+        if (urlInput) urlInput.focus();
+        return;
+      }
+
       const text = encodeURIComponent(t('shareMessage', st.title, getStationDesc(st)));
-      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(channelUrl)}&text=${text}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(resolved.url)}&text=${text}`;
 
       if (tgWebApp && tgWebApp.openTelegramLink) {
         tgWebApp.openTelegramLink(shareUrl);
@@ -2872,7 +3043,15 @@
 
     function copyShareLink() {
       const st = shareStationRef || getCurrentStation();
-      const shareText = `${t('shareMessage', st.title, getStationDesc(st))} — https://t.me/cloud_deep_music`;
+      const resolved = resolveAppShareLink(st);
+      if (!resolved.isReady) {
+        showToast(t('toastSetAppUrlFirst'));
+        const urlInput = document.getElementById('shareAppUrlInput');
+        if (urlInput) urlInput.focus();
+        return;
+      }
+
+      const shareText = `${t('shareMessage', st.title, getStationDesc(st))} — ${resolved.url}`;
 
       try {
         const ta = document.createElement('textarea');
@@ -2911,8 +3090,33 @@
       const genre = (genreEl.value || '').trim() || t('defaultCustomGenre');
       const url = (urlEl.value || '').trim();
 
-      if (!name || !/^https?:\/\//i.test(url)) {
+      if (!name || !url) {
         showToast(t('toastInvalidUrl'));
+        return;
+      }
+
+      if (/^http:\/\//i.test(url)) {
+        showToast(t('toastHttpsRequired'));
+        urlEl.focus();
+        return;
+      }
+
+      try {
+        const parsed = new URL(url);
+        if (parsed.protocol !== 'https:') {
+          showToast(t('toastInvalidUrl'));
+          return;
+        }
+      } catch (e) {
+        showToast(t('toastInvalidUrl'));
+        return;
+      }
+
+      const existing = ALL_STATIONS.find(s => (s.streamUrl || '').trim().toLowerCase() === url.toLowerCase());
+      if (existing) {
+        closeAddStreamModal();
+        selectAndPlayStation(existing.id, true, true);
+        showToast(t('toastDuplicateStream'));
         return;
       }
 
@@ -2937,6 +3141,8 @@
       closeAddStreamModal();
 
       selectAndPlayStation(newStation.id, true, true);
+      initTunerScale();
+      updateProgressUI();
       showToast(t('toastAdded', newStation.title));
     }
 
@@ -2955,54 +3161,101 @@
           audioEngine.tuneStation(ALL_STATIONS[0]);
         }
       }
+      initTunerScale();
       renderAll();
       showToast(t('toastRemovedCustom'));
     }
 
     /**
      * ============================================================================
-     * 10. ANALOG FM TUNER DIAL (0–9), TIMERS & APP INITIALIZATION
+     * 10. STEPPED NUMBERED STATION SELECTOR (WITH PLAY KNOB & CLICK DETENTS)
      * ============================================================================
      */
+    function selectStationByDetentIndex(idx) {
+      const targetStation = ALL_STATIONS[idx];
+      if (!targetStation) return;
+      if (targetStation.id === state.currentStationId) {
+        audioEngine.playMechanicalClick('detent');
+        if (!state.isPlaying) togglePlayPause();
+        return;
+      }
+      audioEngine.playMechanicalClick('detent');
+      state.currentStationId = targetStation.id;
+      state.airTimeSeconds = 0;
+      state.isPlaying = true;
+      state.streamStatus = 'tuning';
+      audioEngine.tuneStation(targetStation);
+      renderAll();
+      showToast(`${String(idx + 1).padStart(2, '0')} • ${targetStation.title} (${targetStation.freq || 'FM'})`);
+    }
+
     function initTunerScale() {
       const scaleEl = document.getElementById('tunerScale');
+      const pipsEl = document.getElementById('tunerDetentPips');
       if (!scaleEl) return;
-      let html = '';
-      for (let i = 0; i <= 9; i++) {
-        html += `<div class="flex items-end gap-[3px]">
-          <span class="opacity-95">${i}</span>
-          ${i < 9 ? `<span class="inline-block w-[1px] h-1.5 bg-white/40 mb-[2px]"></span><span class="inline-block w-[1px] h-2 bg-white/60 mb-[2px]"></span><span class="inline-block w-[1px] h-1.5 bg-white/40 mb-[2px]"></span>` : ''}
-        </div>`;
+
+      const count = ALL_STATIONS.length;
+      const activeIdx = ALL_STATIONS.findIndex(s => s.id === state.currentStationId);
+
+      let scaleHtml = '<div class="relative h-full mx-[12px]">';
+      let pipsHtml = '';
+
+      for (let i = 0; i < count; i++) {
+        const pct = count <= 1 ? 50 : (i / (count - 1)) * 100;
+        const pctStr = pct.toFixed(2) + '%';
+        const isActive = i === activeIdx;
+        const isPassed = i < activeIdx;
+
+        scaleHtml += `
+          <button
+            type="button"
+            onclick="selectStationByDetentIndex(${i})"
+            style="left: ${pctStr};"
+            aria-label="Channel ${i + 1}"
+            class="detent-num-btn ${isActive ? 'is-active' : ''}"
+          >
+            <span class="leading-none">${i + 1}</span>
+            <span class="detent-tick"></span>
+          </button>
+        `;
+
+        pipsHtml += `
+          <span
+            style="left: ${pctStr};"
+            class="station-detent-pip ${isActive ? 'is-current' : ''} ${isPassed ? 'is-passed' : ''}"
+          ></span>
+        `;
       }
-      scaleEl.innerHTML = html;
+
+      scaleHtml += '</div>';
+      scaleEl.innerHTML = scaleHtml;
+      if (pipsEl) pipsEl.innerHTML = pipsHtml;
     }
 
     function initTunerDial() {
       const trackEl = document.getElementById('tunerTrack');
+      const knobEl = document.getElementById('tunerNeedle');
       if (!trackEl) return;
 
       let lastDialIdx = -1;
 
-      const handlePointerAtX = (clientX, commitTune = false) => {
+      const snapToClientX = (clientX, forceClick = false) => {
         const rect = trackEl.getBoundingClientRect();
-        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const pad = 12;
+        const usableWidth = Math.max(1, rect.width - pad * 2);
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left - pad) / usableWidth));
         const count = ALL_STATIONS.length;
         if (!count) return;
 
-        const targetIdx = Math.min(count - 1, Math.max(0, Math.round(ratio * (count - 1))));
+        const targetIdx = count <= 1 ? 0 : Math.min(count - 1, Math.max(0, Math.round(ratio * (count - 1))));
         const targetStation = ALL_STATIONS[targetIdx];
 
-        const pct = (ratio * 100).toFixed(2) + '%';
-        document.getElementById('tunerNeedle').style.left = pct;
-        document.getElementById('tunerProgressGlow').style.width = pct;
-
-        if (targetStation && (targetIdx !== lastDialIdx || commitTune)) {
+        if (targetStation && targetIdx !== lastDialIdx) {
+          lastDialIdx = targetIdx;
           if (targetStation.id !== state.currentStationId) {
-            lastDialIdx = targetIdx;
-            selectAndPlayStation(targetStation.id, false, true);
-            showToast(`${targetStation.freq || 'FM'} • ${targetStation.title}`);
-          } else if (commitTune) {
-            updateProgressUI();
+            selectStationByDetentIndex(targetIdx);
+          } else if (forceClick) {
+            audioEngine.playMechanicalClick('detent');
           }
         }
       };
@@ -3010,17 +3263,19 @@
       trackEl.addEventListener('mousedown', (e) => {
         state.isScrubbing = true;
         lastDialIdx = -1;
-        handlePointerAtX(e.clientX, true);
+        if (knobEl) knobEl.classList.add('is-grabbing');
+        snapToClientX(e.clientX, true);
       });
 
       window.addEventListener('mousemove', (e) => {
         if (!state.isScrubbing) return;
-        handlePointerAtX(e.clientX, false);
+        snapToClientX(e.clientX, false);
       });
 
       window.addEventListener('mouseup', () => {
         if (state.isScrubbing) {
           state.isScrubbing = false;
+          if (knobEl) knobEl.classList.remove('is-grabbing');
           updateProgressUI();
         }
       });
@@ -3029,19 +3284,21 @@
         if (e.touches[0]) {
           state.isScrubbing = true;
           lastDialIdx = -1;
-          handlePointerAtX(e.touches[0].clientX, true);
+          if (knobEl) knobEl.classList.add('is-grabbing');
+          snapToClientX(e.touches[0].clientX, true);
         }
       }, { passive: true });
 
       trackEl.addEventListener('touchmove', (e) => {
         if (state.isScrubbing && e.touches[0]) {
-          handlePointerAtX(e.touches[0].clientX, false);
+          snapToClientX(e.touches[0].clientX, false);
         }
       }, { passive: true });
 
       trackEl.addEventListener('touchend', () => {
         if (state.isScrubbing) {
           state.isScrubbing = false;
+          if (knobEl) knobEl.classList.remove('is-grabbing');
           updateProgressUI();
         }
       });
@@ -3090,8 +3347,26 @@
       }, 250);
     }
 
+    function applyInitialStationFromDeepLink() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const startParam = (
+          (tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.start_param) ||
+          params.get('tgWebAppStartParam') ||
+          params.get('startapp') ||
+          params.get('station') ||
+          ''
+        ).trim();
+
+        if (startParam && ALL_STATIONS.some(s => s.id === startParam)) {
+          state.currentStationId = startParam;
+        }
+      } catch (e) {}
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       initTelegramMiniApp();
+      applyInitialStationFromDeepLink();
       updateClock();
       setInterval(updateClock, 30000);
       initTunerScale();
