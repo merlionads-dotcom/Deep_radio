@@ -1,0 +1,3107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Cloud Deep Radio — Cassette Deck FM</title>
+  <!-- Official Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-studio: radial-gradient(circle at 30% 20%, #eceef1 0%, #d2d6dc 55%, #bcc2ca 100%);
+      --matte-dark: #49494c;
+      --matte-darker: #3c3c3f;
+      --metal-base: #9da0a4;
+      --accent-orange: #e65c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      background: var(--bg-studio);
+      overflow: hidden;
+      color: #f4f4f5;
+    }
+
+    /* Native fullscreen mode when opened inside Telegram Mini App */
+    body.is-tma {
+      background: #4e4e50;
+    }
+
+    body.is-tma .studio-stage {
+      padding: 0 !important;
+    }
+
+    body.is-tma .desktop-aside {
+      display: none !important;
+    }
+
+    body.is-tma .phone-chassis {
+      width: 100% !important;
+      height: 100dvh !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+      background: #4e4e50 !important;
+    }
+
+    body.is-tma .phone-chassis::before {
+      display: none !important;
+    }
+
+    body.is-tma .phone-screen {
+      border-radius: 0 !important;
+    }
+
+    body.is-tma #simStatusBar {
+      display: none !important;
+    }
+
+    body.is-tma .screen-top-pad {
+      padding-top: max(10px, env(safe-area-inset-top)) !important;
+    }
+
+    /* Studio Desktop Wrapper & Mobile Fullscreen Adaptation */
+    .studio-stage {
+      width: 100%;
+      height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 0;
+    }
+
+    .phone-chassis {
+      width: 100%;
+      height: 100dvh;
+      background: #1c1d20;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .studio-stage {
+        padding: 20px;
+        gap: 28px;
+      }
+
+      .phone-chassis {
+        width: min(392px, 92vw);
+        height: min(824px, calc(100dvh - 40px));
+        border-radius: 46px;
+        padding: 11px;
+        background: linear-gradient(145deg, #2d2e32 0%, #17181a 45%, #232428 100%);
+        box-shadow:
+          0 35px 75px -15px rgba(15, 20, 28, 0.45),
+          0 12px 24px -8px rgba(15, 20, 28, 0.25),
+          inset 0 1px 1px rgba(255, 255, 255, 0.22),
+          inset 0 -1px 2px rgba(0, 0, 0, 0.7);
+      }
+
+      .phone-chassis::before {
+        content: '';
+        position: absolute;
+        left: -3px;
+        top: 130px;
+        width: 3px;
+        height: 44px;
+        background: #232428;
+        border-radius: 2px 0 0 2px;
+        box-shadow: 0 58px 0 #232428, 0 -36px 0 -0.5px #232428;
+      }
+    }
+
+    .phone-screen {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background: #4e4e50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 640px) {
+      .phone-screen {
+        border-radius: 36px;
+      }
+    }
+
+    /* Matte Radio Background */
+    .bg-matte-playlist {
+      background: linear-gradient(180deg, #5a5a5d 0%, #4d4d50 45%, #444447 100%);
+    }
+
+    /* Brushed Vertical Aluminum Deck Texture */
+    .bg-brushed-aluminum {
+      background-color: #93969a;
+      background-image:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.05) 0px,
+          rgba(255, 255, 255, 0.05) 1px,
+          rgba(0, 0, 0, 0.04) 1px,
+          rgba(0, 0, 0, 0.04) 2px,
+          transparent 2px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.07) 0px,
+          transparent 3px,
+          rgba(0, 0, 0, 0.05) 5px,
+          transparent 9px
+        ),
+        linear-gradient(
+          105deg,
+          #75787c 0%,
+          #a9acb0 18%,
+          #c4c7cb 34%,
+          #8c8f93 52%,
+          #b8bbc0 72%,
+          #7e8186 90%,
+          #6c6f74 100%
+        ),
+        linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.14) 0%,
+          rgba(0, 0, 0, 0.04) 45%,
+          rgba(0, 0, 0, 0.34) 100%
+        );
+      background-blend-mode: overlay, normal, normal, normal;
+    }
+
+    .metal-grain::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.16;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85 0.05' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Tactile Knurled Metallic Button */
+    .btn-knurled {
+      position: relative;
+      background-color: #d6d8db;
+      background-image:
+        radial-gradient(rgba(30, 32, 36, 0.24) 0.75px, transparent 0.75px),
+        radial-gradient(rgba(255, 255, 255, 0.7) 0.75px, transparent 0.75px),
+        linear-gradient(180deg, #eff1f3 0%, #cfd2d6 55%, #b6b9be 100%);
+      background-size: 4px 4px, 4px 4px, 100% 100%;
+      background-position: 0 0, 2px 2px, 0 0;
+      border: 1.5px solid #2b2d30;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -2px 2px rgba(0, 0, 0, 0.22),
+        0 4px 10px rgba(0, 0, 0, 0.42),
+        0 1px 2px rgba(0, 0, 0, 0.5);
+      color: #202226;
+      transition: transform 80ms cubic-bezier(0.2, 0, 0, 1), box-shadow 80ms ease, filter 80ms ease;
+      cursor: pointer;
+    }
+
+    .btn-knurled:hover {
+      filter: brightness(1.04);
+    }
+
+    .btn-knurled:active,
+    .btn-knurled.is-pressed {
+      transform: translateY(1.5px) scale(0.99);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.45),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.4),
+        0 1px 2px rgba(0, 0, 0, 0.4);
+      filter: brightness(0.95);
+    }
+
+    .deck-button-housing {
+      background: #1d1e21;
+      padding: 2px;
+      border-radius: 5px;
+      box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.35),
+        0 -1px 2px rgba(0, 0, 0, 0.65),
+        0 6px 14px rgba(0, 0, 0, 0.38);
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .deck-key {
+      border: none;
+      height: 34px;
+      border-radius: 3px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 1990s Hi-Fi Cassette Deck VFD Fluorescent Display */
+    .deck-vfd-screen {
+      background: linear-gradient(180deg, #090c0e 0%, #10161a 100%);
+      border: 1.5px solid #23262b;
+      border-radius: 6px;
+      box-shadow:
+        inset 0 2px 8px rgba(0, 0, 0, 0.92),
+        0 1px 0 rgba(255, 255, 255, 0.45);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .deck-vfd-screen::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.09) 0%, transparent 45%);
+    }
+
+    @keyframes vuPulse {
+      0%, 100% { opacity: 0.22; }
+      45% { opacity: 1; }
+    }
+
+    .vu-seg {
+      width: 5px;
+      height: 3.5px;
+      border-radius: 1px;
+      background: #2dd4bf;
+      box-shadow: 0 0 5px rgba(45, 212, 191, 0.55);
+      opacity: 0.16;
+      transition: opacity 0.2s ease;
+    }
+    .vu-seg.is-amber {
+      background: #f59e0b;
+      box-shadow: 0 0 5px rgba(245, 158, 11, 0.6);
+    }
+    .vu-seg.is-red {
+      background: #ef4444;
+      box-shadow: 0 0 6px rgba(239, 68, 68, 0.7);
+    }
+    .vfd-playing .vu-seg.s-1 { opacity: 0.95; }
+    .vfd-playing .vu-seg.s-2 { opacity: 0.95; }
+    .vfd-playing .vu-seg.s-3 { animation: vuPulse 0.42s ease-in-out infinite; }
+    .vfd-playing .vu-seg.s-4 { animation: vuPulse 0.34s ease-in-out infinite 0.08s; }
+    .vfd-playing .vu-seg.s-5 { animation: vuPulse 0.48s ease-in-out infinite 0.14s; }
+    .vfd-playing .vu-seg.s-6 { animation: vuPulse 0.39s ease-in-out infinite 0.2s; }
+    .vfd-playing .vu-seg.s-7 { animation: vuPulse 0.52s ease-in-out infinite 0.05s; }
+    .vfd-playing .vu-seg.s-8 { animation: vuPulse 0.61s ease-in-out infinite 0.26s; }
+    .vfd-playing .vu-seg.s-9 { animation: vuPulse 0.74s ease-in-out infinite 0.18s; }
+
+    /* 1990s Hi-Fi Horizontal Cassette Compartment Door */
+    .deck-bay-bezel {
+      position: relative;
+      width: 100%;
+      max-width: 258px;
+      padding: 5px;
+      border-radius: 7px;
+      background: linear-gradient(180deg, #27292d 0%, #151619 50%, #2b2d32 100%);
+      border: 1px solid #121315;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 1.5px 0 rgba(255, 255, 255, 0.45),
+        0 8px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    .deck-bay-well {
+      position: relative;
+      width: 100%;
+      padding: 8px 8px 9px;
+      border-radius: 4px;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(255, 138, 48, 0.08) 0%, transparent 62%),
+        linear-gradient(180deg, #0b0c0e 0%, #141619 52%, #0c0d0f 100%);
+      box-shadow:
+        inset 0 6px 14px rgba(0, 0, 0, 0.9),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.8),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+      overflow: hidden;
+    }
+
+    .deck-bay-well.is-lit {
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(249, 115, 22, 0.26) 0%, rgba(249, 115, 22, 0.05) 48%, transparent 72%),
+        linear-gradient(180deg, #0b0c0e 0%, #16181c 52%, #0c0d0f 100%);
+    }
+
+    .deck-door-glass {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      border-radius: 5px;
+      background: linear-gradient(
+        118deg,
+        rgba(255, 255, 255, 0.14) 0%,
+        rgba(255, 255, 255, 0.04) 36%,
+        rgba(255, 255, 255, 0.0) 37%,
+        rgba(255, 255, 255, 0.0) 82%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .deck-faceplate-groove {
+      height: 2px;
+      width: 100%;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.35) 0%, rgba(255, 255, 255, 0.38) 100%);
+    }
+
+    .cassette-shadow {
+      filter: drop-shadow(0 18px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+    }
+
+    @keyframes spinReel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .reel-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinReel 2.8s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .reel-spin.is-playing {
+      animation-play-state: running;
+    }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+
+    .eq-bar {
+      width: 2.5px;
+      height: 12px;
+      background: #f97316;
+      border-radius: 2px;
+      transform-origin: bottom;
+      animation: eqBounce 0.7s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.18s; animation-duration: 0.55s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.34s; animation-duration: 0.8s; }
+    .eq-paused .eq-bar { animation-play-state: paused; transform: scaleY(0.3); }
+
+    .tuner-groove {
+      height: 8px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1b1c1e 0%, #34363a 100%);
+      box-shadow:
+        inset 0 2px 4px rgba(0, 0, 0, 0.85),
+        0 1px 0 rgba(255, 255, 255, 0.38);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .tuner-needle {
+      position: absolute;
+      top: 1px;
+      bottom: 1px;
+      width: 14px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #ff7e36 0%, #e55312 50%, #ff8b47 100%);
+      box-shadow:
+        0 0 10px rgba(238, 92, 24, 0.85),
+        inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .scroll-clean::-webkit-scrollbar {
+      width: 4px;
+    }
+    .scroll-clean::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .scroll-clean::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+    }
+
+    .led-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transition: all 0.2s ease;
+    }
+    .led-dot.is-on {
+      background: #ff6a1f;
+      box-shadow: 0 0 6px #ff6a1f, 0 0 2px #fff;
+    }
+
+    .font-label {
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+    }
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .font-hand {
+      font-family: 'Caveat', cursive;
+    }
+
+    @keyframes cassetteSwapIn {
+      0% {
+        opacity: 0;
+        transform: translateY(-16px) scale(0.95);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(2px) scale(1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .cassette-swap-anim {
+      animation: cassetteSwapIn 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Compact Segmented Language Switcher */
+    .lang-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(0, 0, 0, 0.26);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .lang-btn {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2.5px 6px;
+      border-radius: 999px;
+      color: rgba(255, 255, 255, 0.55);
+      transition: all 150ms ease;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .lang-btn:hover {
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .lang-btn.is-active {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="studio-stage">
+
+    <!-- Desktop Side Info Panel (Automatically hidden inside Telegram Mini App) -->
+    <aside class="desktop-aside hidden lg:flex flex-col justify-between w-72 h-[min(780px,calc(100dvh-60px))] p-6 rounded-3xl bg-white/60 backdrop-blur-xl border border-white/70 shadow-xl text-zinc-800">
+      <div>
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-900 text-white text-xs font-medium">
+            <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+            <span data-i18n="asideBadge">Live FM • Без VPS</span>
+          </div>
+
+          <!-- Desktop Language Switcher -->
+          <div class="inline-flex items-center bg-zinc-900/10 border border-zinc-900/15 rounded-full p-0.5 gap-0.5">
+            <button onclick="setLanguage('ru')" data-lang-btn="ru" class="desktop-lang-btn px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition">RU</button>
+            <button onclick="setLanguage('en')" data-lang-btn="en" class="desktop-lang-btn px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition">EN</button>
+            <button onclick="setLanguage('zh')" data-lang-btn="zh" class="desktop-lang-btn px-2 py-0.5 rounded-full text-[10px] font-bold cursor-pointer transition">中</button>
+          </div>
+        </div>
+
+        <h1 class="text-2xl font-bold tracking-tight text-zinc-900 font-label">CLOUD DEEP RADIO</h1>
+        <p class="text-sm text-zinc-600 mt-1.5 leading-relaxed" data-i18n="asideDesc">
+          Кассетный интернет-приемник для @cloud_deep_music: прямые HTTPS-радиоволны, уникальный дизайн кассет и запуск в Telegram Mini App без сервера.
+        </p>
+
+        <div class="mt-6 space-y-3 text-xs text-zinc-700">
+          <div class="p-3 rounded-2xl bg-white/75 border border-zinc-200/80">
+            <div class="font-semibold text-zinc-900 mb-0.5" data-i18n="asideCard1Title">1. Уникальная кассета на каждую волну</div>
+            <span data-i18n="asideCard1Body">Процедурный генератор собирает индивидуальный корпус, этикетку и формулу ленты для каждой радиостанции.</span>
+          </div>
+          <div class="p-3 rounded-2xl bg-white/75 border border-zinc-200/80">
+            <div class="font-semibold text-zinc-900 mb-0.5" data-i18n="asideCard2Title">2. Живой аналоговый FM-тюнер 0–9</div>
+            <span data-i18n="asideCard2Body">Тяни оранжевый бегунок на алюминиевой деке — станции переключаются как на магнитоле 90-х!</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-4 border-t border-zinc-300/60">
+        <button onclick="openAddStreamModal()" class="w-full py-2.5 px-4 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white text-xs font-semibold flex items-center justify-center gap-2 transition shadow-md cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          <span data-i18n="asideAddStream">Добавить радио-ссылку</span>
+        </button>
+        <div class="flex gap-2">
+          <button id="desktopSfxToggle" onclick="toggleMechanicalSfx()" class="flex-1 py-2 px-3 rounded-xl bg-white/80 hover:bg-white border border-zinc-300 text-zinc-800 text-[11px] font-semibold transition cursor-pointer">
+            Щелчки: ВКЛ
+          </button>
+          <button onclick="openDeckView()" class="flex-1 py-2 px-3 rounded-xl bg-orange-600/10 hover:bg-orange-600/20 border border-orange-500/30 text-orange-800 text-[11px] font-semibold transition cursor-pointer" data-i18n="asideOpenDeck">
+            Открыть Дек
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Interactive Mobile Phone Chassis -->
+    <main class="phone-chassis">
+      <div class="phone-screen bg-matte-playlist">
+
+        <!-- Simulated Mobile Status Bar (Overlays top seamlessly; hidden inside Telegram Mini App) -->
+        <div id="simStatusBar" class="absolute top-0 inset-x-0 flex items-center justify-between px-6 pt-2.5 pb-1 text-[11px] font-semibold text-white/90 z-30 pointer-events-none drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
+          <span id="statusClock">21:41</span>
+          <div class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><rect x="2" y="15" width="3" height="6" rx="1"/><rect x="7" y="11" width="3" height="10" rx="1"/><rect x="12" y="7" width="3" height="14" rx="1"/><rect x="17" y="3" width="3" height="18" rx="1"/></svg>
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3zm-4.95-2.12a7 7 0 019.9 0l1.41-1.41a9 9 0 00-12.72 0l1.41 1.41zm-2.83-2.83a11 11 0 0115.56 0l1.41-1.41a13 13 0 00-18.38 0l1.41 1.41z"/></svg>
+            <div class="w-5 h-2.5 border border-white/80 rounded-[3px] p-[1px] flex items-center">
+              <div class="w-full h-full bg-white rounded-[1px]"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- TAB 1 (DEFAULT): 1990s BRUSHED ALUMINUM CASSETTE DECK   -->
+        <!-- ======================================================= -->
+        <section id="tabDeck" class="flex-1 flex flex-col overflow-hidden bg-brushed-aluminum metal-grain relative">
+          <!-- Deck Top Bar: Language + Analog Warmth + Add FM + Share -->
+          <div class="screen-top-pad pt-8 sm:pt-9 px-3.5 pb-1.5 flex items-center justify-between gap-1.5 relative z-30 shrink-0">
+            <div class="lang-pill shrink-0 backdrop-blur-sm" role="group" aria-label="Language">
+              <button type="button" onclick="setLanguage('ru')" data-lang-btn="ru" class="lang-btn is-active">RU</button>
+              <button type="button" onclick="setLanguage('en')" data-lang-btn="en" class="lang-btn">EN</button>
+              <button type="button" onclick="setLanguage('zh')" data-lang-btn="zh" class="lang-btn">中</button>
+            </div>
+
+            <button
+              id="tapeWarmthBtn"
+              onclick="toggleTapeWarmth()"
+              class="px-2.5 py-1 rounded-full bg-black/25 border border-white/25 text-[9.5px] font-mono-tech tracking-wider text-white/90 flex items-center gap-1.5 backdrop-blur-sm active:scale-95 transition cursor-pointer shadow-sm shrink-0"
+            >
+              <span id="warmthLed" class="led-dot"></span>
+              ANALOG
+            </button>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button onclick="openAddStreamModal()" data-i18n-title="addStreamTitle" title="Добавить радио-волну" class="px-2 py-1 rounded-full bg-black/25 hover:bg-black/35 border border-white/20 text-[10px] font-semibold text-white/95 active:scale-95 transition cursor-pointer flex items-center gap-0.5 backdrop-blur-sm">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                FM
+              </button>
+              <button onclick="openShareModal()" aria-label="Share" class="p-1.5 rounded-full text-white/90 hover:bg-black/15 active:scale-90 transition cursor-pointer drop-shadow">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="deck-faceplate-groove relative z-20 shrink-0 opacity-75"></div>
+
+          <div class="flex-1 min-h-0 overflow-y-auto scroll-clean flex flex-col justify-between relative z-20">
+            <!-- Center 1990s Hi-Fi Cassette Deck Module -->
+            <div class="flex flex-col items-center justify-center px-5 pt-2.5 pb-1.5 gap-2 shrink-0">
+
+              <!-- Slim 90s Fluorescent VFD Screen -->
+              <div id="deckVfdScreen" class="deck-vfd-screen w-full max-w-[258px] px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+                <div class="flex flex-col gap-[3px]">
+                  <div class="flex items-center gap-1">
+                    <span class="text-[7.5px] font-mono-tech text-teal-300/75 w-2">L</span>
+                    <div class="flex items-center gap-[2px]">
+                      <span class="vu-seg s-1"></span><span class="vu-seg s-2"></span><span class="vu-seg s-3"></span><span class="vu-seg s-4"></span><span class="vu-seg s-5"></span><span class="vu-seg s-6 is-amber"></span><span class="vu-seg s-7 is-amber"></span><span class="vu-seg s-8 is-red"></span><span class="vu-seg s-9 is-red"></span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <span class="text-[7.5px] font-mono-tech text-teal-300/75 w-2">R</span>
+                    <div class="flex items-center gap-[2px]">
+                      <span class="vu-seg s-1"></span><span class="vu-seg s-2"></span><span class="vu-seg s-4"></span><span class="vu-seg s-3"></span><span class="vu-seg s-6"></span><span class="vu-seg s-5 is-amber"></span><span class="vu-seg s-8 is-amber"></span><span class="vu-seg s-7 is-red"></span><span class="vu-seg s-9 is-red"></span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-1.5 text-[6.5px] font-mono-tech tracking-wider text-teal-200/50 pl-3">
+                    <span>-20</span><span>-6</span><span>0dB</span><span class="text-red-400/75">+3</span>
+                  </div>
+                </div>
+
+                <div class="flex flex-col items-end">
+                  <div class="flex items-center gap-1">
+                    <span id="vfdStreamStatus" class="text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] border border-amber-400/40 text-amber-300/90 leading-none">STANDBY</span>
+                    <span id="vfdTapeFormula" class="text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] bg-teal-400/15 border border-teal-400/40 text-teal-200 leading-none">FM-STEREO</span>
+                  </div>
+                  <div id="vfdCounter" class="font-mono-tech text-[15px] leading-tight tracking-[0.12em] text-teal-300 drop-shadow-[0_0_7px_rgba(45,212,191,0.65)] mt-0.5">
+                    00:00
+                  </div>
+                </div>
+              </div>
+
+              <!-- Compact 1990s Stereo Cassette Compartment -->
+              <div class="deck-bay-bezel cursor-pointer shrink-0" onclick="togglePlayPause()" title="Play / Pause">
+                <div class="flex items-center justify-between px-1.5 pb-1 text-[7px] font-mono-tech tracking-[0.13em] text-zinc-400/90">
+                  <span>STEREO RADIO DECK</span>
+                  <span class="text-orange-400/85">LIVE FM TUNER</span>
+                </div>
+
+                <div id="deckBayWell" class="deck-bay-well">
+                  <div class="flex justify-between px-6 mb-1 opacity-40 pointer-events-none">
+                    <div class="w-6 h-[3px] rounded-full bg-zinc-500"></div>
+                    <div class="w-9 h-[3px] rounded-full bg-zinc-600"></div>
+                    <div class="w-6 h-[3px] rounded-full bg-zinc-500"></div>
+                  </div>
+
+                  <div id="verticalCassetteMount" class="w-full relative z-10 cassette-shadow">
+                    <!-- Full Horizontal SVG Cassette rendered via JS -->
+                  </div>
+
+                  <div class="flex items-center justify-center gap-5 mt-1 opacity-55 pointer-events-none">
+                    <span class="w-2 h-2 rounded-full bg-zinc-700 border border-zinc-500 shadow-inner"></span>
+                    <span class="w-8 h-1 rounded-[2px] bg-gradient-to-b from-zinc-400 to-zinc-700 border border-zinc-900"></span>
+                    <span class="w-2 h-2 rounded-full bg-zinc-700 border border-zinc-500 shadow-inner"></span>
+                  </div>
+
+                  <div class="deck-door-glass"></div>
+                </div>
+
+                <div class="flex items-center justify-between px-1.5 pt-1 text-[7px] font-mono-tech tracking-[0.16em] text-zinc-400/75">
+                  <span>CLOUD-9000 MK II</span>
+                  <span>HI-FI MECHANISM</span>
+                </div>
+              </div>
+
+              <!-- Procedural Cassette Edition Badge + Accessible Reroll Button -->
+              <div class="w-full max-w-[258px] flex items-center justify-between gap-2 pt-0.5 relative z-30 shrink-0">
+                <span id="deckDesignBadge" class="text-[8.5px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/25 border border-white/20 text-white/90 backdrop-blur-sm truncate">
+                  CLASSIC • MATTE CARBON
+                </span>
+                <button
+                  type="button"
+                  onclick="event.stopPropagation(); rerollCurrentStationDesign()"
+                  class="shrink-0 text-[9px] font-mono-tech uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/30 hover:bg-white/45 border border-white/45 text-zinc-950 font-semibold active:scale-95 transition cursor-pointer flex items-center gap-1 shadow-sm"
+                >
+                  <svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                  <span id="skinBtnLabel" data-i18n="skinBtn">Скин</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Mechanical Controls Cluster + Station Info + Analog FM Tuner -->
+            <div class="relative z-20 px-6 pb-3 pt-1.5 shrink-0">
+
+              <div class="flex items-center justify-between max-w-[288px] mx-auto mb-3">
+                <!-- Random Wave Mode -->
+                <button onclick="handleRandomWave()" data-i18n-title="randomWaveBtn" title="Случайный микс" class="flex flex-col items-center gap-1 p-2 text-zinc-900/80 hover:text-zinc-950 active:scale-90 transition cursor-pointer" aria-label="Random Wave">
+                  <svg class="w-4 h-4 drop-shadow-[0_1px_0_rgba(255,255,255,0.4)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+                  <span id="shuffleLed" class="led-dot"></span>
+                </button>
+
+                <!-- 3 Tactile Mechanical Keys -->
+                <div class="flex flex-col items-center">
+                  <div class="flex items-center justify-between w-[166px] px-4 mb-1 text-zinc-900/85">
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+                    <span id="deckCenterIconTop">
+                      <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                    </span>
+                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+                  </div>
+
+                  <div class="deck-button-housing">
+                    <button id="btnPrev" onclick="prevStation()" aria-label="Previous station" class="btn-knurled deck-key w-[48px]"></button>
+                    <button id="btnPlayPause" onclick="togglePlayPause()" aria-label="Play / Pause" class="btn-knurled deck-key w-[68px]"></button>
+                    <button id="btnNext" onclick="nextStation()" aria-label="Next station" class="btn-knurled deck-key w-[48px]"></button>
+                  </div>
+                </div>
+
+                <!-- Radio Sleep Timer (15m / 30m / 60m) -->
+                <button onclick="cycleSleepTimer()" class="relative flex flex-col items-center gap-1 p-2 text-zinc-900/80 hover:text-zinc-950 active:scale-90 transition cursor-pointer" aria-label="Sleep Timer">
+                  <svg class="w-4 h-4 drop-shadow-[0_1px_0_rgba(255,255,255,0.4)]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+                  <div class="flex items-center gap-1">
+                    <span id="sleepLed" class="led-dot"></span>
+                    <span id="sleepBadge" class="hidden text-[8px] font-mono-tech font-bold text-zinc-950 leading-none">15m</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Current Live Radio Station Info -->
+              <div class="text-center mb-3 px-2">
+                <h2 id="deckTrackTitle" class="text-[15.5px] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] truncate">
+                  Space
+                </h2>
+                <div class="w-36 h-[1px] mx-auto my-1 bg-gradient-to-r from-transparent via-white/75 to-transparent"></div>
+                <p id="deckTrackArtist" class="text-[12px] text-white/85 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] truncate">
+                  Эмбиент • SomaFM Space Station
+                </p>
+              </div>
+
+              <!-- Live FM Analog Tuner Scale (0-9) -->
+              <div class="mb-2 select-none">
+                <div id="tunerScale" class="flex items-end justify-between px-1 mb-1 text-[10px] font-mono-tech text-white/75 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"></div>
+
+                <div id="tunerTrack" class="tuner-groove touch-none">
+                  <div id="tunerProgressGlow" class="absolute left-0 top-0 bottom-0 rounded-full bg-gradient-to-r from-orange-600/35 to-orange-500/75 pointer-events-none" style="width: 4%;"></div>
+                  <div id="tunerNeedle" class="tuner-needle" style="left: 4%;"></div>
+                </div>
+
+                <div class="flex items-center justify-between mt-1 text-[11px] font-mono-tech text-white/90 drop-shadow-[0_1px_1px_rgba(0,0,0,0.45)]">
+                  <span id="deckCurrentTime">0:00</span>
+                  <span id="deckAudioBadge" class="text-[9px] tracking-widest uppercase px-1.5 py-0.5 rounded bg-black/20 text-white/75">FM TUNER • ТЯНИ ШКАЛУ</span>
+                  <span id="deckTotalTime">88.5 FM</span>
+                </div>
+              </div>
+
+              <!-- Deck Footer Actions -->
+              <div class="flex items-center justify-between pt-0.5">
+                <button id="deckLikeBtn" onclick="toggleCurrentFavorite()" aria-label="Favorite" class="p-2 -ml-2 rounded-full text-zinc-900/80 hover:scale-110 active:scale-90 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                </button>
+
+                <div class="flex items-center gap-1.5 text-[10px] tracking-[0.16em] uppercase text-white/70">
+                  <span id="liveChannelDot" class="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
+                  <span>@cloud_deep_music</span>
+                </div>
+
+                <button onclick="toggleQueueDrawer()" aria-label="All Radio Stations" class="p-2 -mr-2 rounded-full text-zinc-900/80 hover:scale-110 active:scale-90 transition cursor-pointer">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slide-up All Radio Waves Drawer inside Deck -->
+          <div id="queueBackdrop" onclick="toggleQueueDrawer(false)" class="absolute inset-0 bg-black/35 z-[34] opacity-0 pointer-events-none transition-opacity duration-300"></div>
+          <div id="queueDrawer" class="absolute inset-x-0 bottom-0 h-[72%] bg-[#222326]/95 backdrop-blur-xl rounded-t-3xl border-t border-white/15 z-[35] transform translate-y-full transition-transform duration-300 flex flex-col">
+            <div id="queueDrawerHeader" class="pt-2.5 pb-3 px-5 border-b border-white/10 cursor-grab active:cursor-grabbing touch-none select-none shrink-0">
+              <div class="w-10 h-1 rounded-full bg-white/25 mx-auto mb-2.5"></div>
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold uppercase tracking-wider text-white" data-i18n="queueTitle">Все волны эфира</div>
+                  <div id="queueTapeLabel" class="text-[11px] text-white/50">CLOUD DEEP RADIO • 9</div>
+                </div>
+                <button onclick="toggleQueueDrawer(false)" class="px-3 py-1 rounded-full bg-white/10 text-xs text-white/80 hover:bg-white/20 cursor-pointer" data-i18n="closeBtn">Закрыть</button>
+              </div>
+            </div>
+            <div id="queueListContainer" class="flex-1 overflow-y-auto scroll-clean px-4 py-2 divide-y divide-white/[0.06] overscroll-contain"></div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: ALL STATIONS & SEARCH (NO DUPLICATE CASSETTE)    -->
+        <!-- ======================================================= -->
+        <section id="tabStations" class="hidden flex-1 flex-col overflow-hidden px-5 screen-top-pad pt-9 sm:pt-10 bg-matte-playlist">
+          <div class="flex items-center justify-between gap-2 mb-3 shrink-0">
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold tracking-tight text-white truncate" data-i18n="stationsHeading">Все волны</h2>
+              <div id="searchCount" class="text-[11px] text-white/55 font-mono-tech">9 волн</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                onclick="handleRandomWave()"
+                class="btn-knurled px-3 h-[30px] rounded-[4px] text-[10px] font-bold tracking-[0.06em] uppercase flex items-center gap-1 whitespace-nowrap"
+                data-i18n="randomWaveBtn"
+              >
+                СЛУЧАЙНЫЙ МИКС
+              </button>
+              <button onclick="openAddStreamModal()" data-i18n-title="addStreamTitle" title="Добавить радио-волну" class="px-2.5 h-[30px] rounded-lg bg-white/10 hover:bg-white/20 text-[10.5px] font-semibold text-white/90 active:scale-95 transition cursor-pointer flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                FM
+              </button>
+            </div>
+          </div>
+
+          <div class="relative mb-2.5 shrink-0">
+            <svg class="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Станция, жанр, частота (80s, Space...)"
+              oninput="renderSearchResults()"
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-black/25 border border-white/10 text-sm text-white placeholder-white/40 focus:outline-none focus:border-orange-400/70 transition"
+            />
+            <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-white/50 hover:text-white text-xs p-1 cursor-pointer">✕</button>
+          </div>
+
+          <!-- Radio Mood Filter Chips -->
+          <div class="flex gap-1.5 overflow-x-auto pb-2 mb-1 scroll-clean shrink-0" id="moodChips">
+            <!-- Rendered via JS for full i18n -->
+          </div>
+
+          <div id="searchResultsList" class="flex-1 overflow-y-auto scroll-clean pb-4 divide-y divide-white/[0.06]">
+            <!-- Populated via JS -->
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: FAVORITES CASSETTE SHELF                         -->
+        <!-- ======================================================= -->
+        <section id="tabFavorites" class="hidden flex-1 flex-col overflow-hidden px-5 screen-top-pad pt-9 sm:pt-10 bg-matte-playlist">
+          <div class="flex items-center justify-between mb-3 gap-2 shrink-0">
+            <div class="min-w-0">
+              <h2 class="text-lg font-bold tracking-tight text-white truncate" data-i18n="favHeading">Избранное</h2>
+              <p id="favSubtitle" class="text-[11px] text-white/55 truncate">Любимые радио-кассеты</p>
+            </div>
+            <button onclick="openAddStreamModal()" class="px-2.5 py-1.5 rounded-xl bg-orange-500/20 hover:bg-orange-500/30 border border-orange-400/35 text-[11px] font-semibold text-orange-200 flex items-center gap-1 cursor-pointer transition shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span data-i18n="addStreamShort">Поток</span>
+            </button>
+          </div>
+
+          <div id="favoritesGrid" class="flex-1 overflow-y-auto scroll-clean pb-5 space-y-3">
+            <!-- Unique Favorite Station Cassettes rendered via JS -->
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- DOCKED MINI PLAYER BAR (Shown only on Stations/Favs)    -->
+        <!-- ======================================================= -->
+        <div id="miniPlayerBar" class="hidden shrink-0 bg-[#3a3a3d]/95 backdrop-blur-md border-t border-white/10 relative z-20">
+          <div class="absolute bottom-0 left-0 right-0 h-[2px] bg-white/15">
+            <div id="miniProgressFill" class="h-full bg-white transition-all duration-150" style="width: 12%;"></div>
+          </div>
+
+          <div class="flex items-center justify-between px-3.5 py-2 gap-3">
+            <div onclick="openDeckView()" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer group">
+              <div class="min-w-0 flex-1">
+                <div class="text-[13px] font-semibold text-white truncate group-hover:text-orange-200 transition">
+                  <span id="miniTrackTitle">Space</span>
+                  <span class="font-normal text-white/60"> - </span>
+                  <span id="miniTrackArtist" class="font-normal text-white/75">Эмбиент • SomaFM Space Station</span>
+                </div>
+                <div class="flex items-center gap-1.5 text-[10px] text-white/50 mt-0.5">
+                  <span id="miniTapeName" class="uppercase tracking-wider">88.5 FM</span>
+                  <span>•</span>
+                  <span data-i18n="openDeckLabel">Открыть дек ▲</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              id="miniPlayPauseBtn"
+              onclick="togglePlayPause(event)"
+              aria-label="Play / Pause"
+              class="w-10 h-10 flex items-center justify-center rounded-full text-white hover:bg-white/10 active:scale-90 transition cursor-pointer shrink-0"
+            >
+              <!-- Play/Pause SVG -->
+            </button>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- BOTTOM NAVIGATION BAR (Deck, Stations, Favorites)       -->
+        <!-- ======================================================= -->
+        <nav class="shrink-0 bg-[#2b2c30] border-t border-white/[0.1] px-4 pt-1.5 pb-[max(12px,env(safe-area-inset-bottom))] sm:pb-2.5 flex items-center justify-around z-30">
+          <button onclick="switchTab('deck')" id="navDeck" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 text-white transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+              <rect x="2.5" y="5.5" width="19" height="13" rx="2.2"/>
+              <circle cx="8.5" cy="12" r="2"/>
+              <circle cx="15.5" cy="12" r="2"/>
+              <path stroke-linecap="round" d="M8.5 14h7"/>
+            </svg>
+            <span class="text-[10px] font-medium" data-i18n="navDeck">Дека</span>
+          </button>
+
+          <button onclick="switchTab('stations')" id="navStations" class="nav-btn flex flex-col items-center gap-0.5 py-1 px-4 text-white/50 hover:text-white/80 transition cursor-pointer">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.93 19.07a10 10 0 010-14.14M19.07 4.93a10 10 0 010 14.14M7.76 16.24a6 6 0 010-8.48M16.24 7.76a6 6 0 010 8.48"/>
+              <circle cx="12" cy="12" r="2" fill="currentColor" stroke="none"/>
+            </svg>
+            <span class="text-[10px] font-medium" data-i18n="navStations">Волны</span>
+          </button>
+
+          <button onclick="switchTab('favorites')" id="navFavorites" class="nav-btn relative flex flex-col items-center gap-0.5 py-1 px-4 text-white/50 hover:text-white/80 transition cursor-pointer">
+            <div class="relative">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              <span id="navFavCount" class="hidden absolute -top-1.5 -right-2.5 min-w-[15px] h-[15px] px-1 rounded-full bg-orange-500 text-[9px] font-bold text-white flex items-center justify-center leading-none shadow">0</span>
+            </div>
+            <span class="text-[10px] font-medium" data-i18n="navFavorites">Избранное</span>
+          </button>
+        </nav>
+
+        <!-- ======================================================= -->
+        <!-- SHARE RADIO WAVE MODAL                                  -->
+        <!-- ======================================================= -->
+        <div id="shareModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <div class="w-full max-w-[332px] rounded-3xl bg-[#27282c] border border-white/15 p-5 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-white/80" data-i18n="shareHeading">Поделиться волной</span>
+              <button onclick="closeShareModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer">✕</button>
+            </div>
+
+            <div id="shareCassettePreview" class="w-[210px] mx-auto my-2 cassette-shadow"></div>
+
+            <div class="text-center mt-2 mb-4">
+              <div id="shareTrackTitle" class="text-sm font-bold text-white truncate">Space</div>
+              <div id="shareTrackArtist" class="text-xs text-white/60 truncate mt-0.5">Эмбиент • SomaFM Space Station</div>
+            </div>
+
+            <div class="space-y-2">
+              <button onclick="shareToTelegramChat()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 active:scale-[0.99] text-white text-xs font-semibold transition cursor-pointer" data-i18n="shareTgBtn">
+                Отправить в Telegram
+              </button>
+              <button onclick="copyShareLink()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white/90 text-xs font-medium transition cursor-pointer" data-i18n="shareCopyBtn">
+                Скопировать текст и ссылку
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- ADD CUSTOM LIVE RADIO STREAM MODAL (PURE RADIO)         -->
+        <!-- ======================================================= -->
+        <div id="addStreamModal" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+          <div class="w-full max-w-[338px] rounded-3xl bg-[#27282c] border border-white/15 p-5 shadow-2xl text-white">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-orange-500 animate-pulse"></span>
+                <span class="text-xs font-semibold uppercase tracking-wider text-white/85" data-i18n="addModalTitle">Добавить радио-волну</span>
+              </div>
+              <button onclick="closeAddStreamModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer">✕</button>
+            </div>
+
+            <p class="text-[11.5px] text-white/65 leading-relaxed mb-3" data-i18n="addModalDesc">
+              Вставь прямую HTTPS-ссылку на радиопоток (MP3 / AAC) — станция сохранится в приемнике и получит свою уникальную кассету.
+            </p>
+
+            <label class="block text-[10px] uppercase tracking-wider text-white/50 mb-1 font-mono-tech" data-i18n="addLabelName">Название станции</label>
+            <input
+              id="customStreamNameInput"
+              type="text"
+              placeholder="Deep House FM"
+              class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400 mb-2.5"
+            />
+
+            <label class="block text-[10px] uppercase tracking-wider text-white/50 mb-1 font-mono-tech" data-i18n="addLabelGenre">Жанр / описание</label>
+            <input
+              id="customStreamGenreInput"
+              type="text"
+              placeholder="Электроника, ночной чилл"
+              class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white focus:outline-none focus:border-orange-400 mb-2.5"
+            />
+
+            <label class="block text-[10px] uppercase tracking-wider text-white/50 mb-1 font-mono-tech" data-i18n="addLabelUrl">HTTPS ссылка на поток</label>
+            <input
+              id="customStreamUrlInput"
+              type="url"
+              placeholder="https://ice1.somafm.com/..."
+              class="w-full px-3 py-2 rounded-xl bg-black/35 border border-white/15 text-xs text-white font-mono-tech focus:outline-none focus:border-orange-400 mb-3.5"
+            />
+
+            <button onclick="saveCustomRadioStream()" class="w-full py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white text-xs font-semibold transition cursor-pointer" data-i18n="addSubmitBtn">
+              Добавить станцию в эфир
+            </button>
+          </div>
+        </div>
+
+        <!-- Custom Non-blocking Toast Notification -->
+        <div id="toastBanner" class="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-full bg-zinc-950/90 border border-white/15 text-[11px] font-medium text-white shadow-xl backdrop-blur-md opacity-0 -translate-y-2 transition-all duration-250 whitespace-nowrap">
+          Cloud Deep Radio
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 0. TELEGRAM MINI APP (WEBAPP SDK) INTEGRATION
+     * ============================================================================
+     */
+    const tgWebApp = (window.Telegram && window.Telegram.WebApp) ? window.Telegram.WebApp : null;
+    const isRunningInTelegram = Boolean(tgWebApp && (tgWebApp.initData || (tgWebApp.platform && tgWebApp.platform !== 'unknown')));
+
+    function initTelegramMiniApp() {
+      if (!tgWebApp) return;
+      try {
+        tgWebApp.ready();
+        tgWebApp.expand();
+        if (tgWebApp.setHeaderColor) tgWebApp.setHeaderColor('#4e4e50');
+        if (tgWebApp.setBackgroundColor) tgWebApp.setBackgroundColor('#333336');
+        if (isRunningInTelegram) {
+          document.body.classList.add('is-tma');
+          if (tgWebApp.BackButton) {
+            tgWebApp.BackButton.onClick(() => {
+              if (state.isQueueOpen) {
+                toggleQueueDrawer(false);
+              } else if (state.activeTab !== 'deck') {
+                switchTab('deck');
+              }
+            });
+          }
+        }
+      } catch (e) {}
+    }
+
+    function triggerTelegramHaptic(type = 'light') {
+      if (!tgWebApp || !tgWebApp.HapticFeedback) return;
+      try {
+        tgWebApp.HapticFeedback.impactOccurred(type);
+      } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * 1. MULTILINGUAL DICTIONARY (RU / EN / ZH)
+     * ============================================================================
+     */
+    const I18N = {
+      ru: {
+        asideBadge: 'Live FM • Без VPS',
+        asideDesc: 'Кассетный интернет-приемник для @cloud_deep_music: прямые HTTPS-радиоволны, уникальный дизайн кассет и запуск в Telegram Mini App без сервера.',
+        asideCard1Title: '1. Уникальная кассета на каждую волну',
+        asideCard1Body: 'Процедурный генератор собирает индивидуальный корпус, этикетку и формулу ленты для каждой радиостанции.',
+        asideCard2Title: '2. Живой аналоговый FM-тюнер 0–9',
+        asideCard2Body: 'Тяни оранжевый бегунок на алюминиевой деке — станции переключаются как на магнитоле 90-х!',
+        asideAddStream: 'Добавить радио-ссылку',
+        asideOpenDeck: 'Открыть Дек',
+        sfxOn: 'Щелчки: ВКЛ',
+        sfxOff: 'Щелчки: ВЫКЛ',
+        addStreamTitle: 'Добавить радио-волну',
+        openDeckHint: 'Нажми, чтобы открыть алюминиевый приемник',
+        randomWaveBtn: 'СЛУЧАЙНЫЙ МИКС',
+        stationsHeading: 'Все волны',
+        searchPlaceholder: 'Станция, жанр, частота (80s, Space...)',
+        searchEmpty: 'По вашему запросу радиоволны не найдены',
+        chipAll: 'Все',
+        chipAmbient: '#Эмбиент',
+        chipChill: '#Чилл',
+        chipRetro: '#РетроХиты',
+        chipCustom: '#МоиВолны',
+        favHeading: 'Избранное',
+        favSubtitle: 'Любимые радио-кассеты',
+        favEmptyTitle: 'На полке пока нет любимых кассет',
+        favEmptyDesc: 'Нажми ♥ рядом с любой радиостанцией в эфире или на магнитофоне — её уникальная кассета появится здесь.',
+        favGoRadio: 'Выбрать волну',
+        addStreamShort: 'Поток',
+        openDeckLabel: 'Открыть дек ▲',
+        navDeck: 'Дека',
+        navStations: 'Волны',
+        navFavorites: 'Избранное',
+        skinBtn: 'Скин',
+        tunerHint: 'FM TUNER • ТЯНИ ШКАЛУ',
+        tuningHint: 'ПОДКЛЮЧЕНИЕ К ЭФИРУ...',
+        queueTitle: 'Все волны эфира',
+        closeBtn: 'Закрыть',
+        shareHeading: 'Поделиться волной',
+        shareTgBtn: 'Отправить в Telegram',
+        shareCopyBtn: 'Скопировать текст и ссылку',
+        addModalTitle: 'Добавить радио-волну',
+        addModalDesc: 'Вставь прямую HTTPS-ссылку на радиопоток (MP3 / AAC) — станция сохранится в приемнике и получит свою уникальную кассету.',
+        addLabelName: 'Название станции',
+        addLabelGenre: 'Жанр / описание',
+        addLabelUrl: 'HTTPS ссылка на поток',
+        addPlaceholderName: 'Например: Deep House FM',
+        addPlaceholderGenre: 'Электроника, ночной чилл',
+        addSubmitBtn: 'Добавить станцию в эфир',
+        defaultCustomGenre: 'Пользовательский FM-поток',
+        stationsUnit: (n) => `${n} ${n === 1 ? 'волна' : n >= 2 && n <= 4 ? 'волны' : 'волн'}`,
+        favCountSub: (n) => n === 0 ? 'Любимые радио-кассеты' : `На полке: ${n} ${n === 1 ? 'кассета' : n >= 2 && n <= 4 ? 'кассеты' : 'кассет'}`,
+        toastStreamErr: 'Поток временно недоступен — попробуй другую волну',
+        toastSkin: (tpl, sh) => `Скин: ${tpl} • ${sh}`,
+        toastRandomWave: (name) => `Эфир: ${name}`,
+        toastShuffleOn: 'Случайный выбор волн: ВКЛ',
+        toastShuffleOff: 'Случайный выбор волн: ВЫКЛ',
+        toastSleepSet: (m) => `Таймер сна: ${m} мин`,
+        toastSleepOff: 'Таймер сна: ВЫКЛ',
+        toastSleepDone: 'Таймер сна сработал • Приемник выключен',
+        toastWarmthOn: 'Аналоговый шум ленты: ВКЛ',
+        toastWarmthOff: 'Аналоговый шум ленты: ВЫКЛ',
+        toastSfxOn: 'Механические щелчки ВКЛ',
+        toastSfxOff: 'Механические щелчки ВЫКЛ',
+        toastFavAdd: 'Кассета добавлена в избранное ♥',
+        toastFavRem: 'Убрано из избранного',
+        toastCopied: 'Ссылка скопирована в буфер',
+        toastCopyErr: 'Не удалось скопировать ссылку',
+        toastInvalidUrl: 'Укажите название и корректную https:// ссылку',
+        toastAdded: (name) => `Волна добавлена: ${name}`,
+        toastRemovedCustom: 'Пользовательская волна удалена',
+        shareMessage: (title, desc) => `Слушаю радиоволну "${title} (${desc})" на кассетном приемнике Cloud Deep Radio`,
+        langSwitched: 'Язык: Русский'
+      },
+      en: {
+        asideBadge: 'Live FM • Zero VPS',
+        asideDesc: 'Tactile 90s cassette internet radio for @cloud_deep_music: live HTTPS radio streams, unique cassette designs & instant Telegram Mini App.',
+        asideCard1Title: '1. Unique Cassette per Radio Station',
+        asideCard1Body: 'Procedural SVG engine crafts a distinct shell, sticker template & tape formula for every live wave.',
+        asideCard2Title: '2. Live Analog FM Tuner 0–9',
+        asideCard2Body: 'Drag the glowing orange needle on the brushed aluminum deck to tune between stations like a 90s stereo!',
+        asideAddStream: 'Add Radio Stream URL',
+        asideOpenDeck: 'Open Deck',
+        sfxOn: 'Clicks: ON',
+        sfxOff: 'Clicks: OFF',
+        addStreamTitle: 'Add radio stream',
+        openDeckHint: 'Tap to open the brushed aluminum deck',
+        randomWaveBtn: 'RANDOM WAVE',
+        stationsHeading: 'All Stations',
+        searchPlaceholder: 'Station, genre, frequency (80s, Space...)',
+        searchEmpty: 'No radio stations match your search',
+        chipAll: 'All',
+        chipAmbient: '#Ambient',
+        chipChill: '#Chill',
+        chipRetro: '#RetroHits',
+        chipCustom: '#MyStreams',
+        favHeading: 'Favorites',
+        favSubtitle: 'Your favorite radio cassettes',
+        favEmptyTitle: 'Your cassette shelf is empty',
+        favEmptyDesc: 'Tap ♥ next to any live station in Stations or on the deck — its unique cassette will be saved right here.',
+        favGoRadio: 'Browse Stations',
+        addStreamShort: 'Stream',
+        openDeckLabel: 'Open deck ▲',
+        navDeck: 'Deck',
+        navStations: 'Stations',
+        navFavorites: 'Favorites',
+        skinBtn: 'Skin',
+        tunerHint: 'FM TUNER • DRAG DIAL',
+        tuningHint: 'TUNING LIVE STREAM...',
+        queueTitle: 'All Live Stations',
+        closeBtn: 'Close',
+        shareHeading: 'Share Radio Wave',
+        shareTgBtn: 'Send in Telegram',
+        shareCopyBtn: 'Copy Text & Link',
+        addModalTitle: 'Add Radio Station',
+        addModalDesc: 'Paste a direct HTTPS stream URL (MP3 / AAC) — it will be saved locally with its own unique cassette design.',
+        addLabelName: 'Station Name',
+        addLabelGenre: 'Genre / Vibe',
+        addLabelUrl: 'HTTPS Stream URL',
+        addPlaceholderName: 'e.g. Deep House FM',
+        addPlaceholderGenre: 'Electronic, late night chill',
+        addSubmitBtn: 'Add Station to Tuner',
+        defaultCustomGenre: 'Custom Live FM Stream',
+        stationsUnit: (n) => `${n} ${n === 1 ? 'station' : 'stations'}`,
+        favCountSub: (n) => n === 0 ? 'Your favorite radio cassettes' : `${n} favorite ${n === 1 ? 'cassette' : 'cassettes'} on shelf`,
+        toastStreamErr: 'Stream temporarily unavailable — try another wave',
+        toastSkin: (tpl, sh) => `Skin: ${tpl} • ${sh}`,
+        toastRandomWave: (name) => `Tuned to: ${name}`,
+        toastShuffleOn: 'Random wave mode: ON',
+        toastShuffleOff: 'Random wave mode: OFF',
+        toastSleepSet: (m) => `Sleep timer: ${m} min`,
+        toastSleepOff: 'Sleep timer: OFF',
+        toastSleepDone: 'Sleep timer ended • Radio paused',
+        toastWarmthOn: 'Analog tape hiss: ON',
+        toastWarmthOff: 'Analog tape hiss: OFF',
+        toastSfxOn: 'Mechanical clicks ON',
+        toastSfxOff: 'Mechanical clicks OFF',
+        toastFavAdd: 'Cassette saved to Favorites ♥',
+        toastFavRem: 'Removed from Favorites',
+        toastCopied: 'Copied to clipboard',
+        toastCopyErr: 'Failed to copy link',
+        toastInvalidUrl: 'Enter a name and valid https:// stream URL',
+        toastAdded: (name) => `Station added: ${name}`,
+        toastRemovedCustom: 'Custom station removed',
+        shareMessage: (title, desc) => `Listening live to "${title} (${desc})" on Cloud Deep Radio Cassette Deck`,
+        langSwitched: 'Language: English'
+      },
+      zh: {
+        asideBadge: '在线电台 • 无需服务器',
+        asideDesc: '专为 @cloud_deep_music 打造的90年代磁带网络收音机：HTTPS实时广播流、专属磁带设计，支持 Telegram 小程序即开即听。',
+        asideCard1Title: '1. 每个电台拥有专属磁带',
+        asideCard1Body: '程序化引擎为每一个在线电台自动生成独特外壳、贴纸版式与磁带规格。',
+        asideCard2Title: '2. 0–9 拟真模拟 FM 调谐器',
+        asideCard2Body: '在拉丝铝面板上拖动橙色指针，像90年代随身听一样丝滑换台！',
+        asideAddStream: '添加自定义电台链接',
+        asideOpenDeck: '打开磁带机',
+        sfxOn: '机械音效: 开',
+        sfxOff: '机械音效: 关',
+        addStreamTitle: '添加电台流',
+        openDeckHint: '点击打开拉丝铝磁带收音机',
+        randomWaveBtn: '随机电台',
+        stationsHeading: '全部电台',
+        searchPlaceholder: '搜索电台、风格或频率 (80s, Space...)',
+        searchEmpty: '未找到匹配的电台频道',
+        chipAll: '全部',
+        chipAmbient: '#氛围',
+        chipChill: '#舒缓',
+        chipRetro: '#复古金曲',
+        chipCustom: '#我的电台',
+        favHeading: '收藏夹',
+        favSubtitle: '你收藏的电台磁带架',
+        favEmptyTitle: '磁带架上还没有收藏',
+        favEmptyDesc: '点击任意电台旁边的 ♥ 即可将其专属磁带收藏到这里，随时一键插带收听。',
+        favGoRadio: '浏览电台列表',
+        addStreamShort: '添加流',
+        openDeckLabel: '打开磁带机 ▲',
+        navDeck: '磁带机',
+        navStations: '电台',
+        navFavorites: '收藏',
+        skinBtn: '换肤',
+        tunerHint: 'FM 调谐器 • 拖动换台',
+        tuningHint: '正在连接实时电台...',
+        queueTitle: '全部在线电台',
+        closeBtn: '关闭',
+        shareHeading: '分享电台频道',
+        shareTgBtn: '发送到 Telegram',
+        shareCopyBtn: '复制文案和链接',
+        addModalTitle: '添加在线电台',
+        addModalDesc: '粘贴直接的 HTTPS 音频流链接（MP3 / AAC），电台将保存在本地并获得专属磁带外观。',
+        addLabelName: '电台名称',
+        addLabelGenre: '音乐风格 / 简介',
+        addLabelUrl: 'HTTPS 直播流链接',
+        addPlaceholderName: '例如：Deep House FM',
+        addPlaceholderGenre: '深夜电子、轻松氛围',
+        addSubmitBtn: '添加到电台列表',
+        defaultCustomGenre: '自定义在线 FM 电台',
+        stationsUnit: (n) => `${n} 个电台`,
+        favCountSub: (n) => n === 0 ? '你收藏的电台磁带架' : `已收藏 ${n} 盘专属电台磁带`,
+        toastStreamErr: '当前电台信号暂不可用，请切换其他频道',
+        toastSkin: (tpl, sh) => `磁带外观：${tpl} • ${sh}`,
+        toastRandomWave: (name) => `正在收听：${name}`,
+        toastShuffleOn: '随机换台模式：开',
+        toastShuffleOff: '随机换台模式：关',
+        toastSleepSet: (m) => `睡眠定时：${m} 分钟`,
+        toastSleepOff: '睡眠定时：关闭',
+        toastSleepDone: '睡眠定时结束 • 已暂停播放',
+        toastWarmthOn: '模拟磁带底噪：开',
+        toastWarmthOff: '模拟磁带底噪：关',
+        toastSfxOn: '机械按键音效：开',
+        toastSfxOff: '机械按键音效：关',
+        toastFavAdd: '已收藏到磁带架 ♥',
+        toastFavRem: '已取消收藏',
+        toastCopied: '已复制到剪贴板',
+        toastCopyErr: '复制失败',
+        toastInvalidUrl: '请填写电台名称和有效的 https:// 链接',
+        toastAdded: (name) => `已添加电台：${name}`,
+        toastRemovedCustom: '已删除自定义电台',
+        shareMessage: (title, desc) => `正在用 Cloud Deep 磁带收音机收听「${title} (${desc})」`,
+        langSwitched: '语言：简体中文'
+      }
+    };
+
+    function detectInitialLanguage() {
+      try {
+        const saved = localStorage.getItem('cloud_deep_lang_v1');
+        if (saved && I18N[saved]) return saved;
+      } catch (e) {}
+      const tgLang = tgWebApp && tgWebApp.initDataUnsafe && tgWebApp.initDataUnsafe.user
+        ? tgWebApp.initDataUnsafe.user.language_code : '';
+      const raw = (tgLang || navigator.language || 'ru').toLowerCase();
+      if (raw.startsWith('zh')) return 'zh';
+      if (raw.startsWith('en')) return 'en';
+      return 'ru';
+    }
+
+    function t(key, ...args) {
+      const dict = I18N[state.lang] || I18N.ru;
+      const val = dict[key] !== undefined ? dict[key] : I18N.ru[key];
+      return typeof val === 'function' ? val(...args) : val;
+    }
+
+    /**
+     * ============================================================================
+     * 2. DATA MODEL: PURE LIVE HTTPS RADIO STATIONS (ZERO MP3 / ZERO VPS)
+     * ============================================================================
+     */
+    const RADIO_STATIONS = [
+      {
+        id: 'st-space',
+        title: 'Space',
+        desc: {
+          ru: 'Эмбиент • SomaFM Space Station',
+          en: 'Ambient • SomaFM Space Station',
+          zh: '太空氛围 • SomaFM Space Station'
+        },
+        freq: '88.5 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice1.somafm.com/spacestation-128-mp3',
+        fallbackUrls: [
+          'https://ice2.somafm.com/spacestation-128-mp3',
+          'https://ice4.somafm.com/spacestation-128-mp3'
+        ]
+      },
+      {
+        id: 'st-space-deep',
+        title: 'Space / Deep',
+        desc: {
+          ru: 'Дрон и космос • SomaFM Drone Zone',
+          en: 'Drone & Deep Space • SomaFM Drone Zone',
+          zh: '深空无人机音景 • SomaFM Drone Zone'
+        },
+        freq: '90.8 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice2.somafm.com/dronezone-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/dronezone-256-mp3',
+          'https://ice1.somafm.com/deepspaceone-128-mp3'
+        ]
+      },
+      {
+        id: 'st-progressive',
+        title: 'Progressive',
+        desc: {
+          ru: 'Электроника, чилл • SomaFM Groove Salad',
+          en: 'Electronic & Chill • SomaFM Groove Salad',
+          zh: '前卫电子与舒缓 • SomaFM Groove Salad'
+        },
+        freq: '93.2 FM',
+        tags: ['Chill', 'Ambient'],
+        streamUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/groovesalad-128-mp3',
+          'https://ice6.somafm.com/groovesalad-128-mp3'
+        ]
+      },
+      {
+        id: 'st-terra',
+        title: 'Terra',
+        desc: {
+          ru: 'Этника, фолк • SomaFM Suburbs of Goa',
+          en: 'Ethnic & World • SomaFM Suburbs of Goa',
+          zh: '民族与世界音乐 • SomaFM Suburbs of Goa'
+        },
+        freq: '95.6 FM',
+        tags: ['Ambient', 'Chill'],
+        streamUrl: 'https://ice1.somafm.com/suburbsofgoa-128-mp3',
+        fallbackUrls: [
+          'https://ice2.somafm.com/suburbsofgoa-128-mp3',
+          'https://ice2.somafm.com/folkfwd-128-mp3'
+        ]
+      },
+      {
+        id: 'st-jazz-lounge',
+        title: 'Jazz / Lounge',
+        desc: {
+          ru: 'Чилл и лаунж • Radio Record Chill',
+          en: 'Chill & Lounge • Radio Record Chill',
+          zh: '爵士与弛放 • Radio Record Chill'
+        },
+        freq: '98.1 FM',
+        tags: ['Chill', 'Lounge'],
+        streamUrl: 'https://radiorecord.hostingradio.ru/chil96.aacp',
+        fallbackUrls: [
+          'https://ice1.somafm.com/sonicuniverse-192-mp3'
+        ]
+      },
+      {
+        id: 'st-80s',
+        title: '80s',
+        desc: {
+          ru: 'Хиты 80-х • Retro Wave',
+          en: '80s Classics • Retro Wave',
+          zh: '80年代金曲 • 复古浪潮'
+        },
+        freq: '100.4 FM',
+        tags: ['Retro', '80s'],
+        streamUrl: 'https://radiorecord.hostingradio.ru/198096.aacp',
+        fallbackUrls: [
+          'https://ice1.somafm.com/u80s-128-mp3'
+        ]
+      },
+      {
+        id: 'st-90s',
+        title: '90s',
+        desc: {
+          ru: 'Хиты 90-х • Супердискотека',
+          en: '90s Hits • Eurodance & Classics',
+          zh: '90年代金曲 • 经典舞曲'
+        },
+        freq: '102.7 FM',
+        tags: ['Retro', '90s'],
+        streamUrl: 'https://radiorecord.hostingradio.ru/sd9096.aacp',
+        fallbackUrls: []
+      },
+      {
+        id: 'st-00s',
+        title: '00s',
+        desc: {
+          ru: 'Хиты 2000-х • Нулевые FM',
+          en: '2000s Hits • Millennial FM',
+          zh: '2000年代金曲 • 千禧电台'
+        },
+        freq: '105.1 FM',
+        tags: ['Retro', '00s'],
+        streamUrl: 'https://radiorecord.hostingradio.ru/200096.aacp',
+        fallbackUrls: []
+      },
+      {
+        id: 'st-10s',
+        title: '10s',
+        desc: {
+          ru: 'Хиты 2010-х • Big Hits',
+          en: '2010s Hits • Big Hits',
+          zh: '2010年代金曲 • 热门金曲'
+        },
+        freq: '107.6 FM',
+        tags: ['Retro', '10s'],
+        streamUrl: 'https://radiorecord.hostingradio.ru/bighits96.aacp',
+        fallbackUrls: []
+      }
+    ];
+
+    function loadSavedCustomStations() {
+      try {
+        const raw = localStorage.getItem('cloud_deep_custom_streams_v1');
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.map(item => ({
+          ...item,
+          isCustom: true,
+          tags: Array.isArray(item.tags) ? item.tags : ['Custom']
+        })) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    let customStations = loadSavedCustomStations();
+    let ALL_STATIONS = [...RADIO_STATIONS, ...customStations];
+
+    function getStationDesc(station) {
+      if (!station) return '';
+      if (station.desc && typeof station.desc === 'object') {
+        return station.desc[state.lang] || station.desc.ru || station.desc.en || '';
+      }
+      return station.artist || t('defaultCustomGenre');
+    }
+
+    /**
+     * ============================================================================
+     * 3. APPLICATION STATE (PURE LIVE RADIO)
+     * ============================================================================
+     */
+    function loadSavedSet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? new Set(JSON.parse(raw)) : new Set(fallback);
+      } catch (e) {
+        return new Set(fallback);
+      }
+    }
+
+    function loadSavedObj(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    const state = {
+      lang: detectInitialLanguage(),
+      activeTab: 'deck', // 'deck' | 'stations' | 'favorites'
+      currentStationId: 'st-space',
+      isPlaying: false,
+      streamStatus: 'standby', // 'standby' | 'tuning' | 'live' | 'error'
+      airTimeSeconds: 0,
+      isShuffle: false,
+      sleepMinutes: 0, // 0 | 15 | 30 | 60
+      sleepEndsAt: 0,
+      tapeWarmth: false,
+      mechanicalSfx: true,
+      favorites: loadSavedSet('cloud_deep_radio_favs_v1', ['st-space', 'st-progressive', 'st-90s']),
+      searchMood: '',
+      isScrubbing: false,
+      isQueueOpen: false,
+      designOverrides: loadSavedObj('cloud_deep_skins_v1'),
+      lastDeckStationId: null
+    };
+
+    function persistUserPrefs() {
+      try {
+        localStorage.setItem('cloud_deep_lang_v1', state.lang);
+        localStorage.setItem('cloud_deep_radio_favs_v1', JSON.stringify(Array.from(state.favorites)));
+        localStorage.setItem('cloud_deep_skins_v1', JSON.stringify(state.designOverrides));
+      } catch (e) {}
+    }
+
+    function persistCustomStations() {
+      try {
+        localStorage.setItem('cloud_deep_custom_streams_v1', JSON.stringify(customStations));
+      } catch (e) {}
+    }
+
+    function getCurrentStation() {
+      return ALL_STATIONS.find(s => s.id === state.currentStationId) || ALL_STATIONS[0];
+    }
+
+    function getDialRatioForStation(station) {
+      const idx = ALL_STATIONS.findIndex(s => s.id === (station ? station.id : state.currentStationId));
+      const total = Math.max(1, ALL_STATIONS.length);
+      if (total <= 1 || idx < 0) return 0.5;
+      return Math.max(0.04, Math.min(0.96, idx / (total - 1)));
+    }
+
+    /**
+     * ============================================================================
+     * 4. LIVE HTTPS RADIO STREAMING ENGINE + MECHANICAL WALKMAN SFX
+     * ============================================================================
+     */
+    class LiveRadioDeckEngine {
+      constructor() {
+        this.ctx = null;
+        this.hissGain = null;
+        this.htmlAudio = new Audio();
+        this.htmlAudio.preload = 'none';
+        this.loadToken = 0;
+        this.activeUrls = [];
+        this.urlAttemptIdx = 0;
+
+        this.htmlAudio.addEventListener('playing', () => {
+          if (!state.isPlaying) return;
+          state.streamStatus = 'live';
+          renderDeckView();
+          renderMiniPlayer();
+          renderSearchResults();
+          renderFavoritesShelf();
+          updateLiveDot();
+        });
+
+        this.htmlAudio.addEventListener('waiting', () => {
+          if (state.isPlaying) {
+            state.streamStatus = 'tuning';
+            renderDeckView();
+            renderMiniPlayer();
+            updateLiveDot();
+          }
+        });
+
+        this.htmlAudio.addEventListener('error', () => {
+          if (!state.isPlaying) return;
+          if (this.urlAttemptIdx + 1 < this.activeUrls.length) {
+            this.urlAttemptIdx++;
+            const backupUrl = this.activeUrls[this.urlAttemptIdx];
+            state.streamStatus = 'tuning';
+            renderDeckView();
+            this.htmlAudio.src = backupUrl;
+            this.htmlAudio.play().catch(() => {});
+          } else {
+            state.streamStatus = 'error';
+            state.isPlaying = false;
+            this.setTapeHissActive(false);
+            renderAll();
+            updateLiveDot();
+            showToast(t('toastStreamErr'));
+          }
+        });
+      }
+
+      initContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+          this.setupTapeHiss();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+      }
+
+      setupTapeHiss() {
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.14;
+        }
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const bp = this.ctx.createBiquadFilter();
+        bp.type = 'bandpass';
+        bp.frequency.value = 2400;
+        bp.Q.value = 0.7;
+
+        this.hissGain = this.ctx.createGain();
+        this.hissGain.gain.value = 0.0;
+
+        noise.connect(bp);
+        bp.connect(this.hissGain);
+        this.hissGain.connect(this.ctx.destination);
+        noise.start();
+      }
+
+      setTapeHissActive(active) {
+        if (!this.ctx || !this.hissGain) return;
+        const target = active && state.tapeWarmth ? 0.018 : 0.0;
+        this.hissGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.2);
+      }
+
+      setTapeWarmth(enabled) {
+        if (enabled) this.initContext();
+        this.setTapeHissActive(state.isPlaying);
+      }
+
+      playMechanicalClick(type = 'press') {
+        triggerTelegramHaptic(type === 'press' ? 'medium' : type === 'eject' ? 'heavy' : 'light');
+        if (!state.mechanicalSfx) return;
+        try {
+          this.initContext();
+          const now = this.ctx.currentTime;
+          const isStatic = type === 'tune';
+          const len = Math.floor(this.ctx.sampleRate * (isStatic ? 0.11 : type === 'eject' ? 0.09 : 0.045));
+          const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = isStatic
+              ? Math.sin((i / len) * Math.PI) * 0.45
+              : Math.exp(-i / (len * 0.18));
+            d[i] = (Math.random() * 2 - 1) * env;
+          }
+
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'bandpass';
+          filter.frequency.value = isStatic ? 2900 : type === 'press' ? 1450 : type === 'eject' ? 920 : 2100;
+          filter.Q.value = isStatic ? 0.9 : 1.6;
+
+          const gain = this.ctx.createGain();
+          gain.gain.value = isStatic ? 0.16 : type === 'eject' ? 0.34 : 0.26;
+
+          src.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+          src.start(now);
+
+          if (!isStatic) {
+            const osc = this.ctx.createOscillator();
+            const oscGain = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(type === 'eject' ? 140 : 185, now);
+            osc.frequency.exponentialRampToValueAtTime(48, now + 0.055);
+            oscGain.gain.setValueAtTime(0.24, now);
+            oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+            osc.connect(oscGain);
+            oscGain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.065);
+          }
+        } catch (err) {}
+      }
+
+      tuneStation(station) {
+        this.loadToken++;
+        const token = this.loadToken;
+
+        if (state.tapeWarmth) this.initContext();
+
+        this.activeUrls = [station.streamUrl, ...(station.fallbackUrls || [])].filter(Boolean);
+        this.urlAttemptIdx = 0;
+        state.streamStatus = 'tuning';
+        state.airTimeSeconds = 0;
+
+        this.htmlAudio.pause();
+        this.htmlAudio.src = this.activeUrls[0];
+        this.htmlAudio.load();
+
+        const playPromise = this.htmlAudio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(() => {
+            if (token !== this.loadToken) return;
+          });
+        }
+        this.setTapeHissActive(true);
+        updateMediaSession(station);
+      }
+
+      pause() {
+        this.htmlAudio.pause();
+        this.htmlAudio.removeAttribute('src');
+        this.htmlAudio.load();
+        state.streamStatus = 'standby';
+        this.setTapeHissActive(false);
+        updateLiveDot();
+      }
+    }
+
+    const audioEngine = new LiveRadioDeckEngine();
+
+    function updateLiveDot() {
+      const dot = document.getElementById('liveChannelDot');
+      if (!dot) return;
+      dot.classList.remove('bg-emerald-400', 'bg-amber-400', 'bg-orange-500', 'animate-pulse');
+      if (state.streamStatus === 'live') {
+        dot.classList.add('bg-emerald-400', 'animate-pulse');
+      } else if (state.streamStatus === 'tuning') {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      } else {
+        dot.classList.add('bg-orange-500');
+      }
+    }
+
+    function updateMediaSession(station) {
+      if (!('mediaSession' in navigator)) return;
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: station.title,
+          artist: getStationDesc(station),
+          album: `${station.freq || 'LIVE FM'} • @cloud_deep_music`
+        });
+        navigator.mediaSession.setActionHandler('play', () => { if (!state.isPlaying) togglePlayPause(); });
+        navigator.mediaSession.setActionHandler('pause', () => { if (state.isPlaying) togglePlayPause(); });
+        navigator.mediaSession.setActionHandler('previoustrack', () => prevStation());
+        navigator.mediaSession.setActionHandler('nexttrack', () => nextStation());
+      } catch (e) {}
+    }
+
+    /**
+     * ============================================================================
+     * 5. PROCEDURAL CASSETTE DESIGN ENGINE (UNIQUE CASSETTE PER RADIO STATION)
+     * ============================================================================
+     */
+    const SHELL_MATERIALS = [
+      { id: 'carbon', name: 'MATTE CARBON', shell: '#19191b', accent: '#28292d', stroke: '#35363c', screw: '#2c2d30', translucent: false },
+      { id: 'smoke', name: 'SMOKED CLEAR', shell: '#20232a', accent: '#313641', stroke: '#4b5263', screw: '#525866', translucent: true, tint: 'rgba(130,150,185,0.09)' },
+      { id: 'amber', name: 'AMBER ACRYLIC', shell: '#3b2110', accent: '#543018', stroke: '#7a4926', screw: '#6b3e1f', translucent: true, tint: 'rgba(255,168,76,0.14)' },
+      { id: 'cream', name: 'VINTAGE BONE', shell: '#d9d3c7', accent: '#eae5dc', stroke: '#b5aea0', screw: '#968f82', translucent: false, lightShell: true },
+      { id: 'graphite', name: 'METAL GRAPHITE', shell: '#2e3239', accent: '#454a54', stroke: '#5d6370', screw: '#525864', translucent: false },
+      { id: 'cobalt', name: 'COBALT CLEAR', shell: '#132036', accent: '#1e3354', stroke: '#355382', screw: '#2f4b78', translucent: true, tint: 'rgba(90,160,255,0.14)' },
+      { id: 'olive', name: 'STUDIO OLIVE', shell: '#232922', accent: '#333b31', stroke: '#495446', screw: '#3e473c', translucent: false }
+    ];
+
+    const LABEL_PALETTES = [
+      { bg: '#ecebe6', primary: '#d9531e', secondary: '#1f2024', ink: '#18191c', lightInk: '#fff7f2' },
+      { bg: '#e6eff2', primary: '#0e8599', secondary: '#0d2b36', ink: '#0f1c24', lightInk: '#eefbff' },
+      { bg: '#f2eadb', primary: '#c48329', secondary: '#3a2714', ink: '#241a10', lightInk: '#fff8ec' },
+      { bg: '#1c1d22', primary: '#f43f5e', secondary: '#fb923c', ink: '#f4f4f6', lightInk: '#18181b', darkLabel: true },
+      { bg: '#eae9e4', primary: '#2563eb', secondary: '#1e3a8a', ink: '#111827', lightInk: '#eff6ff' },
+      { bg: '#171b18', primary: '#10b981', secondary: '#064e3b', ink: '#ecfdf5', lightInk: '#052e16', darkLabel: true },
+      { bg: '#f5efe6', primary: '#b91c1c', secondary: '#450a0a', ink: '#1f1212', lightInk: '#fef2f2' },
+      { bg: '#e8e6f0', primary: '#6d28d9', secondary: '#312e81', ink: '#1e1b4b', lightInk: '#f5f3ff' },
+      { bg: '#1e1b18', primary: '#eab308', secondary: '#713f12', ink: '#fefce8', lightInk: '#1c1917', darkLabel: true },
+      { bg: '#edf2eb', primary: '#15803d', secondary: '#14532d', ink: '#0f2417', lightInk: '#f0fdf4' },
+      { bg: '#f3e8e6', primary: '#c2410c', secondary: '#7c2d12', ink: '#27130c', lightInk: '#fff7ed' },
+      { bg: '#161922', primary: '#38bdf8', secondary: '#818cf8', ink: '#f0f9ff', lightInk: '#0c1222', darkLabel: true },
+      { bg: '#f4f1ea', primary: '#be185d', secondary: '#831843', ink: '#26111c', lightInk: '#fdf2f8' },
+      { bg: '#e5e7eb', primary: '#111827', secondary: '#f97316', ink: '#111827', lightInk: '#ffffff' },
+      { bg: '#1b1d1a', primary: '#a3e635', secondary: '#3f6212', ink: '#f7fee7', lightInk: '#1a2e05', darkLabel: true },
+      { bg: '#efe7dc', primary: '#0f766e', secondary: '#b45309', ink: '#1a2220', lightInk: '#f0fdfa' }
+    ];
+
+    const LABEL_TEMPLATES = [
+      { id: 'classic-stripe', label: 'CLASSIC' },
+      { id: 'maxell-diag', label: 'MAXELL DIAG' },
+      { id: 'swiss-grid', label: 'SWISS GRID' },
+      { id: 'tokyo-hifi', label: 'TOKYO HI-FI' },
+      { id: 'handwritten', label: 'HANDWRITTEN' },
+      { id: 'sunset-bars', label: 'SUNSET DUB' },
+      { id: 'minimal-tech', label: 'STUDIO LAB' }
+    ];
+
+    const TAPE_FORMULAS = ['FM-STEREO', 'CrO2 II', 'METAL IV', 'HI-BIAS', 'LIVE FM', 'TYPE II', 'MASTER FM'];
+
+    const REEL_STYLES = [
+      { ring: '#e8e8e6', core: '#141517', teeth: '#e8e8e6', rim: '#3a3c42' },
+      { ring: '#d4a359', core: '#1b1610', teeth: '#f3d9a8', rim: '#5e492c' },
+      { ring: '#34373e', core: '#0d0e11', teeth: '#d4d6dc', rim: '#5c606b' },
+      { ring: '#e2e8f0', core: '#1e293b', teeth: '#fb923c', rim: '#475569' }
+    ];
+
+    function hashString(str) {
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      return function() {
+        let tVal = seed += 0x6D2B79F5;
+        tVal = Math.imul(tVal ^ (tVal >>> 15), tVal | 1);
+        tVal ^= tVal + Math.imul(tVal ^ (tVal >>> 7), tVal | 61);
+        return ((tVal ^ (tVal >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function escapeXml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&apos;');
+    }
+
+    function getStationCassetteDesign(station) {
+      const key = station ? station.id : 'st-space';
+      const rerollCount = state.designOverrides[key] || 0;
+
+      if (station && station.id === 'st-space' && rerollCount === 0) {
+        return {
+          shell: SHELL_MATERIALS[0],
+          palette: LABEL_PALETTES[0],
+          template: LABEL_TEMPLATES[0],
+          formula: 'FM-STEREO',
+          reel: REEL_STYLES[0],
+          serial: '88.5FM',
+          side: '88.5'
+        };
+      }
+
+      const seedStr = `${key}|${station ? station.title : 'radio'}|v${rerollCount}`;
+      const rng = mulberry32(hashString(seedStr));
+
+      return {
+        shell: SHELL_MATERIALS[Math.floor(rng() * SHELL_MATERIALS.length)],
+        palette: LABEL_PALETTES[Math.floor(rng() * LABEL_PALETTES.length)],
+        template: LABEL_TEMPLATES[Math.floor(rng() * LABEL_TEMPLATES.length)],
+        formula: TAPE_FORMULAS[Math.floor(rng() * TAPE_FORMULAS.length)],
+        reel: REEL_STYLES[Math.floor(rng() * REEL_STYLES.length)],
+        serial: station && station.freq ? station.freq.replace(/\s+/g, '') : `FM-${String(Math.floor(100 + rng() * 899))}`,
+        side: station && station.freq ? station.freq.replace(' FM', '') : 'FM'
+      };
+    }
+
+    function rerollCurrentStationDesign() {
+      const station = getCurrentStation();
+      audioEngine.playMechanicalClick('eject');
+      state.designOverrides[station.id] = (state.designOverrides[station.id] || 0) + 1;
+      persistUserPrefs();
+      state.lastDeckStationId = null;
+      renderAll();
+      const d = getStationCassetteDesign(station);
+      showToast(t('toastSkin', d.template.label, d.shell.name));
+    }
+
+    function renderStickerPattern(design, titleText, subtitleText, idPrefix) {
+      const p = design.palette;
+      const tpl = design.template.id;
+      const safeTitle = escapeXml(titleText.length > 20 ? titleText.slice(0, 19) + '…' : titleText);
+      const safeSub = escapeXml(subtitleText.length > 24 ? subtitleText.slice(0, 23) + '…' : subtitleText);
+
+      if (tpl === 'classic-stripe') {
+        return `
+          <rect x="18" y="88" width="284" height="44" fill="${p.primary}" />
+          <rect x="18" y="124" width="284" height="3.5" fill="${p.bg}" opacity="0.92" />
+          <rect x="18" y="132" width="284" height="5" fill="${p.primary}" />
+          <text x="160" y="53" text-anchor="middle" fill="${p.ink}" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="20" letter-spacing="1.2">${safeTitle.toUpperCase()}</text>
+          <text x="30" y="40" fill="${p.ink}" opacity="0.48" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8.5">${design.side}</text>
+          <text x="290" y="40" text-anchor="end" fill="${p.ink}" opacity="0.48" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8">${design.formula}</text>
+          <text x="160" y="143" text-anchor="middle" fill="${p.ink}" opacity="0.72" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="7.8" letter-spacing="1.8">${safeSub.toUpperCase()}</text>
+        `;
+      } else if (tpl === 'maxell-diag') {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <polygon points="18,146 135,24 176,24 59,146" fill="${p.primary}" />
+            <polygon points="184,24 202,24 85,146 67,146" fill="${p.secondary}" opacity="0.88" />
+            <polygon points="210,24 220,24 103,146 93,146" fill="${p.primary}" opacity="0.55" />
+            <rect x="18" y="24" width="284" height="36" fill="${p.bg}" opacity="0.92" />
+          </g>
+          <line x1="26" y1="59" x2="294" y2="59" stroke="${p.primary}" stroke-width="2" />
+          <text x="30" y="47" fill="${p.ink}" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="16.5" letter-spacing="0.8">${safeTitle.toUpperCase()}</text>
+          <text x="290" y="46" text-anchor="end" fill="${p.primary}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5">${design.formula}</text>
+          <rect x="206" y="131" width="84" height="11" rx="2" fill="${p.secondary}" />
+          <text x="248" y="139" text-anchor="middle" fill="${p.lightInk}" font-family="JetBrains Mono, monospace" font-weight="600" font-size="7">${design.serial} • LIVE</text>
+        `;
+      } else if (tpl === 'swiss-grid') {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <rect x="18" y="24" width="66" height="122" fill="${p.primary}" />
+            <line x1="84" y1="24" x2="84" y2="146" stroke="${p.ink}" stroke-width="1" opacity="0.25" />
+            <line x1="84" y1="57" x2="302" y2="57" stroke="${p.ink}" stroke-width="1" opacity="0.25" />
+            <line x1="18" y1="133" x2="302" y2="133" stroke="${p.ink}" stroke-width="0.8" opacity="0.25" />
+          </g>
+          <text x="51" y="45" text-anchor="middle" fill="${p.lightInk}" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="13">${design.side}</text>
+          <text x="51" y="57" text-anchor="middle" fill="${p.lightInk}" opacity="0.85" font-family="JetBrains Mono, monospace" font-size="6.8">${design.formula}</text>
+          <text x="94" y="44" fill="${p.ink}" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="15.5">${safeTitle}</text>
+          <text x="94" y="54" fill="${p.ink}" opacity="0.6" font-family="Inter, sans-serif" font-size="7.5">${safeSub}</text>
+          <text x="292" y="142" text-anchor="end" fill="${p.ink}" opacity="0.65" font-family="JetBrains Mono, monospace" font-size="7.5">CLOUD DEEP FM // ${design.serial}</text>
+        `;
+      } else if (tpl === 'tokyo-hifi') {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <rect x="18" y="24" width="284" height="122" fill="${p.bg}" />
+            <rect x="18" y="24" width="284" height="11" fill="${p.primary}" />
+            <rect x="266" y="35" width="36" height="111" fill="${p.secondary}" />
+            <circle cx="42" cy="48" r="7" fill="${p.primary}" />
+            <circle cx="42" cy="48" r="3" fill="${p.bg}" />
+          </g>
+          <text x="28" y="32" fill="${p.lightInk}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="7" letter-spacing="1.8">LIVE FM RADIO • ラジオ • ${design.formula}</text>
+          <text x="56" y="51" fill="${p.ink}" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="15.5">${safeTitle.toUpperCase()}</text>
+          <text x="284" y="64" text-anchor="middle" fill="${p.lightInk}" font-family="sans-serif" font-weight="700" font-size="10">電</text>
+          <text x="284" y="80" text-anchor="middle" fill="${p.lightInk}" font-family="sans-serif" font-weight="700" font-size="10">台</text>
+          <text x="284" y="138" text-anchor="middle" fill="${p.primary}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="7.5">${design.side}</text>
+          <text x="142" y="142" text-anchor="middle" fill="${p.ink}" opacity="0.68" font-family="Inter, sans-serif" font-size="7.5">${safeSub}</text>
+        `;
+      } else if (tpl === 'handwritten') {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <rect x="18" y="24" width="284" height="122" fill="#f5efe2" />
+            <line x1="26" y1="42" x2="294" y2="42" stroke="#9ec5e6" stroke-width="0.9" />
+            <line x1="26" y1="56" x2="294" y2="56" stroke="#9ec5e6" stroke-width="0.9" />
+            <line x1="26" y1="138" x2="294" y2="138" stroke="#9ec5e6" stroke-width="0.9" />
+            <line x1="50" y1="24" x2="50" y2="146" stroke="#e89a9a" stroke-width="1" />
+            <rect x="18" y="92" width="284" height="22" fill="${p.primary}" opacity="0.16" />
+          </g>
+          <text x="34" y="50" text-anchor="middle" fill="#b91c1c" font-family="JetBrains Mono, monospace" font-weight="700" font-size="9.5">FM</text>
+          <text x="58" y="49" fill="#1c2333" font-family="Caveat, Inter, cursive" font-weight="700" font-size="22" transform="rotate(-1 140 49)">${safeTitle}</text>
+          <text x="60" y="142" fill="#3a455c" font-family="Caveat, Inter, cursive" font-weight="600" font-size="13">${safeSub}</text>
+          <rect x="238" y="28" width="56" height="14" rx="2" fill="${p.primary}" opacity="0.9" transform="rotate(2 266 35)" />
+          <text x="266" y="38" text-anchor="middle" fill="#fff" font-family="JetBrains Mono, monospace" font-weight="700" font-size="7" transform="rotate(2 266 35)">${design.serial}</text>
+        `;
+      } else if (tpl === 'sunset-bars') {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <rect x="18" y="64" width="284" height="16" fill="${p.primary}" opacity="0.35" />
+            <rect x="18" y="80" width="284" height="16" fill="${p.primary}" opacity="0.6" />
+            <rect x="18" y="96" width="284" height="18" fill="${p.primary}" opacity="0.88" />
+            <rect x="18" y="114" width="284" height="32" fill="${p.secondary}" />
+          </g>
+          <text x="160" y="50" text-anchor="middle" fill="${p.ink}" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="18.5" letter-spacing="1.4">${safeTitle.toUpperCase()}</text>
+          <text x="28" y="36" fill="${p.primary}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8">${design.serial}</text>
+          <text x="292" y="36" text-anchor="end" fill="${p.ink}" opacity="0.55" font-family="JetBrains Mono, monospace" font-weight="600" font-size="8">${design.formula}</text>
+          <text x="160" y="142" text-anchor="middle" fill="${p.lightInk}" opacity="0.9" font-family="Inter, sans-serif" font-weight="600" font-size="7.8" letter-spacing="1.2">${safeSub}</text>
+        `;
+      } else {
+        return `
+          <g clip-path="url(#${idPrefix}-labelClip)">
+            <rect x="18" y="24" width="284" height="36" fill="${p.secondary}" />
+            <rect x="18" y="60" width="284" height="3" fill="${p.primary}" />
+            <rect x="18" y="131" width="284" height="15" fill="${p.secondary}" opacity="0.9" />
+            <line x1="28" y1="75" x2="46" y2="75" stroke="${p.ink}" opacity="0.35" stroke-width="1.2" />
+            <line x1="28" y1="81" x2="39" y2="81" stroke="${p.ink}" opacity="0.35" stroke-width="1.2" />
+            <line x1="274" y1="75" x2="292" y2="75" stroke="${p.ink}" opacity="0.35" stroke-width="1.2" />
+            <line x1="281" y1="81" x2="292" y2="81" stroke="${p.ink}" opacity="0.35" stroke-width="1.2" />
+          </g>
+          <text x="30" y="47" fill="${p.lightInk}" font-family="JetBrains Mono, Inter, monospace" font-weight="700" font-size="13.5">${safeTitle.toUpperCase()}</text>
+          <text x="290" y="46" text-anchor="end" fill="${p.primary}" font-family="JetBrains Mono, monospace" font-weight="700" font-size="8.5">[${design.formula}]</text>
+          <text x="30" y="141" fill="${p.lightInk}" opacity="0.82" font-family="Inter, sans-serif" font-size="7.5">${safeSub}</text>
+          <text x="290" y="141" text-anchor="end" fill="${p.lightInk}" opacity="0.6" font-family="JetBrains Mono, monospace" font-size="7.5">ON AIR ${design.serial}</text>
+        `;
+      }
+    }
+
+    function buildCassetteSVG(station, options = {}) {
+      const {
+        spinning = false,
+        progress = 0.28,
+        idPrefix = 'cas'
+      } = options;
+
+      const design = getStationCassetteDesign(station);
+      const sh = design.shell;
+      const pal = design.palette;
+      const reel = design.reel;
+
+      const titleText = station ? station.title : 'CLOUD RADIO';
+      const subtitleText = station ? getStationDesc(station) : 'LIVE FM';
+
+      const clampedProg = Math.max(0, Math.min(1, progress));
+      const leftTapeRadius = 35 - clampedProg * 14;
+      const rightTapeRadius = 21 + clampedProg * 14;
+      const spinClass = spinning ? 'reel-spin is-playing' : 'reel-spin';
+
+      const translucentDetails = sh.translucent ? `
+        <g opacity="0.55">
+          <rect x="14" y="14" width="292" height="174" rx="7" fill="${sh.tint || 'rgba(255,255,255,0.06)'}" />
+          <line x1="22" y1="158" x2="298" y2="158" stroke="rgba(255,255,255,0.14)" stroke-width="1" />
+          <circle cx="40" cy="176" r="7" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          <circle cx="280" cy="176" r="7" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+          <path d="M40 176 L72 158 M280 176 L248 158" stroke="rgba(255,255,255,0.12)" stroke-width="1.2" />
+        </g>
+      ` : '';
+
+      return `
+        <svg viewBox="0 0 320 202" class="w-full h-full block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="${idPrefix}-shellGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${sh.accent}" />
+              <stop offset="14%" stop-color="${sh.shell}" />
+              <stop offset="86%" stop-color="${sh.shell}" />
+              <stop offset="100%" stop-color="${sh.lightShell ? '#b5aea0' : '#0b0b0c'}" />
+            </linearGradient>
+            <linearGradient id="${idPrefix}-windowGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.18)" />
+              <stop offset="48%" stop-color="rgba(255,255,255,0.03)" />
+              <stop offset="100%" stop-color="rgba(0,0,0,0.35)" />
+            </linearGradient>
+            <clipPath id="${idPrefix}-labelClip">
+              <path d="M22 24 L298 24 Q302 24 302 28 L302 142 Q302 146 298 146 L22 146 Q18 146 18 142 L18 28 Q18 24 22 24 Z" />
+            </clipPath>
+            <clipPath id="${idPrefix}-tapeWindowClip">
+              <rect x="66" y="70" width="188" height="58" rx="28" />
+            </clipPath>
+          </defs>
+
+          <rect x="2" y="2" width="316" height="198" rx="12" fill="url(#${idPrefix}-shellGrad)" stroke="${sh.stroke}" stroke-width="1.5" />
+          <rect x="10" y="10" width="300" height="182" rx="8" fill="none" stroke="${sh.lightShell ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.08)'}" stroke-width="1" />
+          ${translucentDetails}
+
+          <path d="M22 24 L298 24 Q302 24 302 28 L302 142 Q302 146 298 146 L22 146 Q18 146 18 142 L18 28 Q18 24 22 24 Z" fill="${pal.bg}" />
+          ${renderStickerPattern(design, titleText, subtitleText, idPrefix)}
+
+          <rect x="62" y="66" width="196" height="66" rx="33" fill="#18181a" stroke="rgba(0,0,0,0.65)" stroke-width="2" />
+          <rect x="66" y="70" width="188" height="58" rx="28" fill="#111214" />
+
+          <g clip-path="url(#${idPrefix}-tapeWindowClip)">
+            <circle class="tape-coil-left" cx="102" cy="99" r="${leftTapeRadius.toFixed(1)}" fill="#2b201b" stroke="#16100d" stroke-width="1.5" />
+            <circle cx="102" cy="99" r="${(leftTapeRadius - 4).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.8" />
+            <circle class="tape-coil-right" cx="218" cy="99" r="${rightTapeRadius.toFixed(1)}" fill="#2b201b" stroke="#16100d" stroke-width="1.5" />
+            <circle cx="218" cy="99" r="${(rightTapeRadius - 4).toFixed(1)}" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="0.8" />
+
+            <rect x="132" y="76" width="56" height="46" rx="4" fill="#0d0e10" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+            <line x1="142" y1="80" x2="142" y2="85" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+            <line x1="151" y1="80" x2="151" y2="87" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+            <line x1="160" y1="80" x2="160" y2="89" stroke="${pal.primary}" stroke-width="1.3" />
+            <line x1="169" y1="80" x2="169" y2="87" stroke="rgba(255,255,255,0.35)" stroke-width="1" />
+            <line x1="178" y1="80" x2="178" y2="85" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
+          </g>
+
+          <g class="${spinClass}" data-reel="left">
+            <circle cx="102" cy="99" r="18" fill="#18191c" stroke="${reel.rim}" stroke-width="1.5" />
+            <circle cx="102" cy="99" r="13.5" fill="${reel.ring}" />
+            <circle cx="102" cy="99" r="9.5" fill="${reel.core}" />
+            <g fill="${reel.teeth}">
+              <rect x="100.3" y="88" width="3.4" height="4.5" rx="0.6" />
+              <rect x="100.3" y="105.5" width="3.4" height="4.5" rx="0.6" />
+              <rect x="100.3" y="88" width="3.4" height="4.5" rx="0.6" transform="rotate(60 102 99)" />
+              <rect x="100.3" y="105.5" width="3.4" height="4.5" rx="0.6" transform="rotate(60 102 99)" />
+              <rect x="100.3" y="88" width="3.4" height="4.5" rx="0.6" transform="rotate(120 102 99)" />
+              <rect x="100.3" y="105.5" width="3.4" height="4.5" rx="0.6" transform="rotate(120 102 99)" />
+            </g>
+          </g>
+
+          <g class="${spinClass}" data-reel="right">
+            <circle cx="218" cy="99" r="18" fill="#18191c" stroke="${reel.rim}" stroke-width="1.5" />
+            <circle cx="218" cy="99" r="13.5" fill="${reel.ring}" />
+            <circle cx="218" cy="99" r="9.5" fill="${reel.core}" />
+            <g fill="${reel.teeth}">
+              <rect x="216.3" y="88" width="3.4" height="4.5" rx="0.6" />
+              <rect x="216.3" y="105.5" width="3.4" height="4.5" rx="0.6" />
+              <rect x="216.3" y="88" width="3.4" height="4.5" rx="0.6" transform="rotate(60 218 99)" />
+              <rect x="216.3" y="105.5" width="3.4" height="4.5" rx="0.6" transform="rotate(60 218 99)" />
+              <rect x="216.3" y="88" width="3.4" height="4.5" rx="0.6" transform="rotate(120 218 99)" />
+              <rect x="216.3" y="105.5" width="3.4" height="4.5" rx="0.6" transform="rotate(120 218 99)" />
+            </g>
+          </g>
+
+          <rect x="66" y="70" width="188" height="58" rx="28" fill="url(#${idPrefix}-windowGlass)" pointer-events="none" />
+
+          <path d="M58 200 L72 158 L248 158 L262 200 Z" fill="${sh.lightShell ? '#c7c1b4' : '#111214'}" stroke="${sh.stroke}" stroke-width="1.2" />
+          <circle cx="96" cy="182" r="5.5" fill="#070708" stroke="${sh.stroke}" stroke-width="1.2" />
+          <circle cx="224" cy="182" r="5.5" fill="#070708" stroke="${sh.stroke}" stroke-width="1.2" />
+          <rect x="122" y="177" width="10" height="10" rx="2" fill="#070708" stroke="${sh.stroke}" stroke-width="1" />
+          <rect x="188" y="177" width="10" height="10" rx="2" fill="#070708" stroke="${sh.stroke}" stroke-width="1" />
+          <rect x="150" y="188" width="20" height="6" rx="1" fill="#46372c" />
+
+          ${[
+            [14, 14], [306, 14], [14, 188], [306, 188]
+          ].map(([cx, cy]) => `
+            <g>
+              <circle cx="${cx}" cy="${cy}" r="4.2" fill="${sh.screw}" stroke="#0c0c0e" stroke-width="1" />
+              <line x1="${cx - 2.3}" y1="${cy}" x2="${cx + 2.3}" y2="${cy}" stroke="#101113" stroke-width="1" />
+              <line x1="${cx}" y1="${cy - 2.3}" x2="${cx}" y2="${cy + 2.3}" stroke="#101113" stroke-width="1" />
+            </g>
+          `).join('')}
+        </svg>
+      `;
+    }
+
+    /**
+     * ============================================================================
+     * 6. LANGUAGE SWITCHING & UI HELPERS
+     * ============================================================================
+     */
+    function setLanguage(lang, silent = false) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      persistUserPrefs();
+      state.lastDeckStationId = null; // refresh cassette label language too
+      applyTranslations();
+      renderAll();
+      if (!silent) {
+        audioEngine.playMechanicalClick('tick');
+        showToast(t('langSwitched'));
+      }
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (key && I18N[state.lang][key]) {
+          el.textContent = t(key);
+        }
+      });
+
+      document.querySelectorAll('[data-i18n-title]').forEach(el => {
+        const key = el.getAttribute('data-i18n-title');
+        if (key && I18N[state.lang][key]) {
+          el.setAttribute('title', t(key));
+        }
+      });
+
+      const searchInput = document.getElementById('searchInput');
+      if (searchInput) searchInput.placeholder = t('searchPlaceholder');
+
+      const nameIn = document.getElementById('customStreamNameInput');
+      if (nameIn) nameIn.placeholder = t('addPlaceholderName');
+
+      const genreIn = document.getElementById('customStreamGenreInput');
+      if (genreIn) genreIn.placeholder = t('addPlaceholderGenre');
+
+      const sfxBtn = document.getElementById('desktopSfxToggle');
+      if (sfxBtn) sfxBtn.textContent = state.mechanicalSfx ? t('sfxOn') : t('sfxOff');
+
+      // Highlight active language buttons (mobile header + desktop panel)
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lang-btn') === state.lang;
+        btn.classList.toggle('is-active', active);
+      });
+      document.querySelectorAll('.desktop-lang-btn').forEach(btn => {
+        const active = btn.getAttribute('data-lang-btn') === state.lang;
+        btn.classList.toggle('bg-zinc-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('text-zinc-600', !active);
+      });
+
+      renderMoodChips();
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.floor(sec || 0));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function updateClock() {
+      const el = document.getElementById('statusClock');
+      if (!el) return;
+      const now = new Date();
+      el.textContent = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    }
+
+    /**
+     * ============================================================================
+     * 7. RENDERING ALL UI VIEWS (DECK-FIRST RADIO + STATIONS + FAVORITES SHELF)
+     * ============================================================================
+     */
+    function renderAll() {
+      renderMiniPlayer();
+      renderDeckView();
+      renderFavoritesShelf();
+      renderSearchResults();
+      renderQueueDrawer();
+      updateFavBadge();
+      updateLiveDot();
+    }
+
+    function renderMiniPlayer() {
+      const station = getCurrentStation();
+      const statusText = state.streamStatus === 'live'
+        ? `ON AIR • ${station.freq || 'FM'}`
+        : state.streamStatus === 'tuning'
+          ? 'TUNING...'
+          : (station.freq || 'LIVE FM');
+
+      document.getElementById('miniTrackTitle').textContent = station.title;
+      document.getElementById('miniTrackArtist').textContent = getStationDesc(station);
+      document.getElementById('miniTapeName').textContent = statusText;
+
+      document.getElementById('miniPlayPauseBtn').innerHTML = state.isPlaying
+        ? `<svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6.5 5h3.5v14H6.5zm7.5 0h3.5v14H14z"/></svg>`
+        : `<svg class="w-6 h-6 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+
+      updateProgressUI();
+    }
+
+    function renderDeckView() {
+      const station = getCurrentStation();
+      const design = getStationCassetteDesign(station);
+      const prog = getDialRatioForStation(station);
+
+      const mount = document.getElementById('verticalCassetteMount');
+      if (state.lastDeckStationId !== station.id || !mount.innerHTML.trim()) {
+        mount.innerHTML = `<div class="cassette-swap-anim w-full">${buildCassetteSVG(station, {
+          spinning: state.isPlaying,
+          progress: prog,
+          idPrefix: 'deck'
+        })}</div>`;
+        state.lastDeckStationId = station.id;
+      } else {
+        mount.querySelectorAll('.reel-spin').forEach(el => {
+          el.classList.toggle('is-playing', state.isPlaying);
+        });
+      }
+
+      document.getElementById('deckBayWell').classList.toggle('is-lit', state.isPlaying);
+      document.getElementById('deckVfdScreen').classList.toggle('vfd-playing', state.isPlaying && state.streamStatus === 'live');
+      document.getElementById('vfdTapeFormula').textContent = design.formula;
+      document.getElementById('deckDesignBadge').textContent = `${design.template.label} • ${design.shell.name}`;
+
+      const vfdStatus = document.getElementById('vfdStreamStatus');
+      if (vfdStatus) {
+        if (state.streamStatus === 'live') {
+          vfdStatus.textContent = 'ON AIR';
+          vfdStatus.className = 'text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] bg-red-500/20 border border-red-400/70 text-red-300 leading-none';
+        } else if (state.streamStatus === 'tuning') {
+          vfdStatus.textContent = 'TUNING';
+          vfdStatus.className = 'text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] bg-amber-500/20 border border-amber-400/70 text-amber-200 leading-none animate-pulse';
+        } else if (state.streamStatus === 'error') {
+          vfdStatus.textContent = 'NO SIG';
+          vfdStatus.className = 'text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] border border-red-500/50 text-red-400 leading-none';
+        } else {
+          vfdStatus.textContent = 'STANDBY';
+          vfdStatus.className = 'text-[7px] font-mono-tech px-1 py-[1px] rounded-[2px] border border-amber-400/40 text-amber-300/90 leading-none';
+        }
+      }
+
+      document.getElementById('deckTrackTitle').textContent = station.title;
+      document.getElementById('deckTrackArtist').textContent = getStationDesc(station);
+      document.getElementById('deckTotalTime').textContent = station.freq || 'LIVE FM';
+      document.getElementById('deckAudioBadge').textContent = state.streamStatus === 'tuning'
+        ? t('tuningHint')
+        : t('tunerHint');
+
+      document.getElementById('deckCenterIconTop').innerHTML = state.isPlaying
+        ? `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>`
+        : `<svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+
+      document.getElementById('btnPlayPause').classList.toggle('is-pressed', state.isPlaying);
+      document.getElementById('shuffleLed').classList.toggle('is-on', state.isShuffle);
+      document.getElementById('warmthLed').classList.toggle('is-on', state.tapeWarmth);
+
+      const sleepOn = state.sleepMinutes > 0;
+      document.getElementById('sleepLed').classList.toggle('is-on', sleepOn);
+      const sleepBadge = document.getElementById('sleepBadge');
+      if (sleepBadge) {
+        sleepBadge.classList.toggle('hidden', !sleepOn);
+        if (sleepOn) {
+          const remMin = Math.max(1, Math.ceil((state.sleepEndsAt - Date.now()) / 60000));
+          sleepBadge.textContent = `${remMin}m`;
+        }
+      }
+
+      const likeBtn = document.getElementById('deckLikeBtn');
+      const isFav = state.favorites.has(station.id);
+      likeBtn.classList.toggle('text-orange-500', isFav);
+      likeBtn.classList.toggle('text-zinc-900/80', !isFav);
+
+      updateProgressUI();
+    }
+
+    function updateProgressUI() {
+      const station = getCurrentStation();
+      const ratio = getDialRatioForStation(station);
+      const pct = (ratio * 100).toFixed(2) + '%';
+
+      const miniFill = document.getElementById('miniProgressFill');
+      if (miniFill) miniFill.style.width = state.isPlaying ? '100%' : pct;
+
+      const tunerGlow = document.getElementById('tunerProgressGlow');
+      if (tunerGlow) tunerGlow.style.width = pct;
+
+      const tunerNeedle = document.getElementById('tunerNeedle');
+      if (tunerNeedle) tunerNeedle.style.left = pct;
+
+      const curTimeEl = document.getElementById('deckCurrentTime');
+      if (curTimeEl) curTimeEl.textContent = formatTime(state.airTimeSeconds);
+
+      const vfdCounter = document.getElementById('vfdCounter');
+      if (vfdCounter) {
+        const s = Math.max(0, Math.floor(state.airTimeSeconds || 0));
+        vfdCounter.textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      const coilRatio = 0.25 + 0.5 * ((Math.sin(state.airTimeSeconds * 0.04) + 1) / 2);
+      const leftR = (35 - coilRatio * 14).toFixed(1);
+      const rightR = (21 + coilRatio * 14).toFixed(1);
+
+      document.querySelectorAll('#verticalCassetteMount .tape-coil-left')
+        .forEach(el => el.setAttribute('r', leftR));
+      document.querySelectorAll('#verticalCassetteMount .tape-coil-right')
+        .forEach(el => el.setAttribute('r', rightR));
+    }
+
+    function renderFavoritesShelf() {
+      const grid = document.getElementById('favoritesGrid');
+      const sub = document.getElementById('favSubtitle');
+      if (!grid) return;
+
+      const favStations = ALL_STATIONS.filter(s => state.favorites.has(s.id));
+      if (sub) sub.textContent = t('favCountSub', favStations.length);
+
+      if (!favStations.length) {
+        grid.innerHTML = `
+          <div class="mt-8 p-6 rounded-3xl bg-black/20 border border-white/10 text-center space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-orange-500/15 border border-orange-400/30 text-orange-400 flex items-center justify-center mx-auto">
+              <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </div>
+            <div class="text-sm font-semibold text-white">${escapeXml(t('favEmptyTitle'))}</div>
+            <p class="text-[11.5px] text-white/60 leading-relaxed">${escapeXml(t('favEmptyDesc'))}</p>
+            <button onclick="switchTab('stations')" class="mt-1 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-xs font-semibold text-white transition cursor-pointer">
+              ${escapeXml(t('favGoRadio'))}
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = favStations.map(station => {
+        const isCurrent = station.id === state.currentStationId;
+        const design = getStationCassetteDesign(station);
+        return `
+          <div onclick="selectAndPlayStation('${station.id}', true, true)" class="p-3 rounded-2xl bg-black/25 hover:bg-black/35 border ${isCurrent ? 'border-orange-400/55' : 'border-white/10'} transition cursor-pointer active:scale-[0.99] flex items-center gap-3">
+            <div class="w-[104px] shrink-0 cassette-shadow">
+              ${buildCassetteSVG(station, {
+                spinning: isCurrent && state.isPlaying,
+                progress: getDialRatioForStation(station),
+                idPrefix: `fav-${station.id}`
+              })}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold ${isCurrent ? 'text-orange-300' : 'text-white'} truncate font-label">${escapeXml(station.title)}</span>
+                ${isCurrent && state.isPlaying ? '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>' : ''}
+              </div>
+              <div class="text-[11px] text-white/60 mt-0.5 truncate">${escapeXml(getStationDesc(station))}</div>
+              <div class="flex items-center gap-1.5 mt-2">
+                <span class="text-[9.5px] font-mono-tech px-2 py-0.5 rounded-full bg-white/10 text-white/85">${escapeXml(station.freq || 'LIVE FM')}</span>
+                <span class="text-[9px] font-mono-tech text-white/45 truncate">${escapeXml(design.template.label)}</span>
+              </div>
+            </div>
+            <button onclick="toggleFavoriteById('${station.id}', event)" aria-label="Remove favorite" class="p-2 rounded-full text-orange-400 hover:bg-white/10 active:scale-90 transition cursor-pointer shrink-0">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderMoodChips() {
+      const container = document.getElementById('moodChips');
+      if (!container) return;
+      const chips = [
+        { key: '', label: t('chipAll') },
+        { key: 'Ambient', label: t('chipAmbient') },
+        { key: 'Chill', label: t('chipChill') },
+        { key: 'Retro', label: t('chipRetro') },
+        { key: 'Custom', label: t('chipCustom') }
+      ];
+      container.innerHTML = chips.map(ch => {
+        const active = state.searchMood === ch.key;
+        return `
+          <button onclick="setSearchMood('${ch.key}')" class="px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap cursor-pointer transition ${active ? 'bg-white/20 text-white' : 'bg-black/20 text-white/75 hover:bg-black/30'}">
+            ${escapeXml(ch.label)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSearchResults() {
+      const input = document.getElementById('searchInput');
+      const query = (input ? input.value : '').trim().toLowerCase();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) clearBtn.classList.toggle('hidden', !query);
+
+      const matches = ALL_STATIONS.filter(station => {
+        const moodOk = !state.searchMood || (station.tags || []).some(tag => tag.toLowerCase().includes(state.searchMood.toLowerCase()));
+        if (!moodOk) return false;
+        const allDescs = station.desc ? Object.values(station.desc).join(' ') : (station.artist || '');
+        const hay = `${station.title} ${allDescs} ${station.freq || ''} ${(station.tags || []).join(' ')}`.toLowerCase();
+        return !query || hay.includes(query);
+      });
+
+      const countEl = document.getElementById('searchCount');
+      if (countEl) countEl.textContent = t('stationsUnit', matches.length);
+
+      const list = document.getElementById('searchResultsList');
+      if (!list) return;
+
+      if (!matches.length) {
+        list.innerHTML = `<div class="py-10 text-center text-xs text-white/50">${escapeXml(t('searchEmpty'))}</div>`;
+        return;
+      }
+
+      list.innerHTML = matches.map(station => {
+        const isActive = station.id === state.currentStationId;
+        const isFav = state.favorites.has(station.id);
+        return `
+          <div class="flex items-center justify-between py-3 gap-3 group">
+            <div onclick="selectAndPlayStation('${station.id}', true, true)" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+              ${isActive ? `
+                <div class="flex items-end gap-[2px] h-3.5 w-3.5 shrink-0 ${state.isPlaying ? '' : 'eq-paused'}">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </div>
+              ` : ''}
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2">
+                  <span class="text-[14px] font-medium truncate ${isActive ? 'text-orange-300' : 'text-white'}">${escapeXml(station.title)}</span>
+                  <span class="text-[9.5px] font-mono-tech px-1.5 py-[1px] rounded bg-white/10 text-white/60 shrink-0">${escapeXml(station.freq || 'FM')}</span>
+                </div>
+                <div class="text-[11.5px] text-white/55 truncate mt-0.5">${escapeXml(getStationDesc(station))}</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-0.5 shrink-0">
+              ${station.isCustom ? `
+                <button onclick="deleteCustomStation('${station.id}', event)" aria-label="Delete" class="p-1.5 rounded-full text-white/30 hover:text-red-400 transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+              ` : ''}
+              <button onclick="toggleFavoriteById('${station.id}', event)" aria-label="Favorite" class="p-2 rounded-full ${isFav ? 'text-orange-400' : 'text-white/30 hover:text-white/70'} transition cursor-pointer">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+              </button>
+              <button onclick="openShareModal('${station.id}')" aria-label="Share" class="p-1.5 rounded-full text-white/55 hover:text-white hover:bg-white/10 transition cursor-pointer">
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderQueueDrawer() {
+      const label = document.getElementById('queueTapeLabel');
+      if (label) label.textContent = `CLOUD DEEP RADIO • ${t('stationsUnit', ALL_STATIONS.length)}`;
+
+      const container = document.getElementById('queueListContainer');
+      if (!container) return;
+
+      container.innerHTML = ALL_STATIONS.map((station, idx) => {
+        const isActive = station.id === state.currentStationId;
+        return `
+          <div onclick="selectAndPlayStation('${station.id}', false, true)" class="flex items-center justify-between py-2.5 px-1 gap-3 cursor-pointer hover:bg-white/5 rounded-lg transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="text-[11px] font-mono-tech w-5 text-right ${isActive ? 'text-orange-400 font-bold' : 'text-white/40'}">${String(idx + 1).padStart(2, '0')}</span>
+              <div class="min-w-0">
+                <div class="text-[13px] font-medium truncate ${isActive ? 'text-orange-300' : 'text-white'}">${escapeXml(station.title)}</div>
+                <div class="text-[11px] text-white/50 truncate">${escapeXml(getStationDesc(station))}</div>
+              </div>
+            </div>
+            <span class="text-[10.5px] font-mono-tech text-white/50 shrink-0">${escapeXml(station.freq || 'FM')}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateFavBadge() {
+      const count = ALL_STATIONS.filter(s => state.favorites.has(s.id)).length;
+      const navBadge = document.getElementById('navFavCount');
+      if (navBadge) {
+        navBadge.textContent = String(count);
+        navBadge.classList.toggle('hidden', count === 0);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 8. NAVIGATION & LIVE RADIO CONTROLS (DECK AS MAIN HOME SCREEN)
+     * ============================================================================
+     */
+    function switchTab(tabName, silent = false) {
+      if (!silent) audioEngine.playMechanicalClick('tick');
+      state.activeTab = tabName;
+
+      const tabs = {
+        deck: document.getElementById('tabDeck'),
+        stations: document.getElementById('tabStations'),
+        favorites: document.getElementById('tabFavorites')
+      };
+
+      Object.entries(tabs).forEach(([key, el]) => {
+        if (!el) return;
+        const active = key === tabName;
+        el.classList.toggle('hidden', !active);
+        el.classList.toggle('flex', active);
+      });
+
+      const navs = {
+        deck: document.getElementById('navDeck'),
+        stations: document.getElementById('navStations'),
+        favorites: document.getElementById('navFavorites')
+      };
+
+      Object.entries(navs).forEach(([key, el]) => {
+        if (!el) return;
+        const active = key === tabName;
+        el.classList.toggle('text-white', active);
+        el.classList.toggle('text-white/50', !active);
+      });
+
+      // Docked mini-player only shows on Stations / Favorites tabs
+      const miniBar = document.getElementById('miniPlayerBar');
+      if (miniBar) {
+        miniBar.classList.toggle('hidden', tabName === 'deck');
+      }
+
+      if (tabName !== 'deck') {
+        toggleQueueDrawer(false);
+        if (isRunningInTelegram && tgWebApp.BackButton) tgWebApp.BackButton.show();
+      } else if (!state.isQueueOpen) {
+        if (isRunningInTelegram && tgWebApp.BackButton) tgWebApp.BackButton.hide();
+      }
+
+      if (tabName === 'stations') renderSearchResults();
+      if (tabName === 'favorites') renderFavoritesShelf();
+      if (tabName === 'deck') renderDeckView();
+    }
+
+    function openDeckView() {
+      switchTab('deck');
+    }
+
+    function closeDeckView(silent = false) {
+      switchTab('stations', silent);
+    }
+
+    function selectAndPlayStation(stationId, shouldOpenDeck = false, isDialTune = false) {
+      const station = ALL_STATIONS.find(s => s.id === stationId) || ALL_STATIONS[0];
+      if (!station) return;
+
+      audioEngine.playMechanicalClick(isDialTune ? 'tune' : 'press');
+      state.currentStationId = station.id;
+      state.airTimeSeconds = 0;
+      state.isPlaying = true;
+      state.streamStatus = 'tuning';
+
+      audioEngine.tuneStation(station);
+      renderAll();
+
+      if (shouldOpenDeck) {
+        openDeckView();
+      }
+    }
+
+    function togglePlayPause(event) {
+      if (event) event.stopPropagation();
+      const station = getCurrentStation();
+      audioEngine.playMechanicalClick('press');
+
+      state.isPlaying = !state.isPlaying;
+      if (state.isPlaying) {
+        audioEngine.tuneStation(station);
+      } else {
+        audioEngine.pause();
+      }
+      renderAll();
+    }
+
+    function nextStation() {
+      if (!ALL_STATIONS.length) return;
+      const idx = ALL_STATIONS.findIndex(s => s.id === state.currentStationId);
+      let nextIdx;
+      if (state.isShuffle && ALL_STATIONS.length > 1) {
+        do {
+          nextIdx = Math.floor(Math.random() * ALL_STATIONS.length);
+        } while (nextIdx === idx);
+      } else {
+        nextIdx = (idx + 1) % ALL_STATIONS.length;
+      }
+      selectAndPlayStation(ALL_STATIONS[nextIdx].id, false, true);
+    }
+
+    function prevStation() {
+      if (!ALL_STATIONS.length) return;
+      const idx = ALL_STATIONS.findIndex(s => s.id === state.currentStationId);
+      const prevIdx = (idx - 1 + ALL_STATIONS.length) % ALL_STATIONS.length;
+      selectAndPlayStation(ALL_STATIONS[prevIdx].id, false, true);
+    }
+
+    function handleRandomWave() {
+      if (!ALL_STATIONS.length) return;
+      state.isShuffle = true;
+      let pool = ALL_STATIONS;
+      if (ALL_STATIONS.length > 1) {
+        pool = ALL_STATIONS.filter(s => s.id !== state.currentStationId);
+      }
+      const picked = pool[Math.floor(Math.random() * pool.length)];
+      selectAndPlayStation(picked.id, true, true);
+      showToast(t('toastRandomWave', `${picked.title} (${picked.freq || 'FM'})`));
+    }
+
+    function toggleShuffleMode() {
+      audioEngine.playMechanicalClick('tick');
+      state.isShuffle = !state.isShuffle;
+      renderDeckView();
+      showToast(state.isShuffle ? t('toastShuffleOn') : t('toastShuffleOff'));
+    }
+
+    function cycleSleepTimer() {
+      audioEngine.playMechanicalClick('tick');
+      const steps = [0, 15, 30, 60];
+      const nextStep = steps[(steps.indexOf(state.sleepMinutes) + 1) % steps.length];
+      state.sleepMinutes = nextStep;
+      state.sleepEndsAt = nextStep > 0 ? Date.now() + nextStep * 60000 : 0;
+      renderDeckView();
+      showToast(nextStep > 0 ? t('toastSleepSet', nextStep) : t('toastSleepOff'));
+    }
+
+    function toggleTapeWarmth() {
+      audioEngine.playMechanicalClick('tick');
+      state.tapeWarmth = !state.tapeWarmth;
+      audioEngine.setTapeWarmth(state.tapeWarmth);
+      renderDeckView();
+      showToast(state.tapeWarmth ? t('toastWarmthOn') : t('toastWarmthOff'));
+    }
+
+    function toggleMechanicalSfx() {
+      state.mechanicalSfx = !state.mechanicalSfx;
+      const btn = document.getElementById('desktopSfxToggle');
+      if (btn) btn.textContent = state.mechanicalSfx ? t('sfxOn') : t('sfxOff');
+      if (state.mechanicalSfx) audioEngine.playMechanicalClick('tick');
+      showToast(state.mechanicalSfx ? t('toastSfxOn') : t('toastSfxOff'));
+    }
+
+    function toggleFavoriteById(stationId, event) {
+      if (event) event.stopPropagation();
+      audioEngine.playMechanicalClick('tick');
+      if (state.favorites.has(stationId)) {
+        state.favorites.delete(stationId);
+        showToast(t('toastFavRem'));
+      } else {
+        state.favorites.add(stationId);
+        showToast(t('toastFavAdd'));
+      }
+      persistUserPrefs();
+      renderAll();
+    }
+
+    function toggleCurrentFavorite() {
+      const station = getCurrentStation();
+      toggleFavoriteById(station.id);
+    }
+
+    function setSearchMood(mood) {
+      state.searchMood = mood;
+      renderMoodChips();
+      renderSearchResults();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      renderSearchResults();
+    }
+
+    function toggleQueueDrawer(forceState) {
+      const drawer = document.getElementById('queueDrawer');
+      const backdrop = document.getElementById('queueBackdrop');
+      if (!drawer) return;
+      state.isQueueOpen = typeof forceState === 'boolean' ? forceState : !state.isQueueOpen;
+      drawer.style.transition = '';
+      drawer.style.transform = '';
+      drawer.classList.toggle('translate-y-full', !state.isQueueOpen);
+      if (backdrop) {
+        backdrop.style.opacity = '';
+        backdrop.classList.toggle('opacity-0', !state.isQueueOpen);
+        backdrop.classList.toggle('pointer-events-none', !state.isQueueOpen);
+      }
+      if (isRunningInTelegram && tgWebApp.BackButton) {
+        if (state.isQueueOpen || state.activeTab !== 'deck') tgWebApp.BackButton.show();
+        else tgWebApp.BackButton.hide();
+      }
+      if (state.isQueueOpen) renderQueueDrawer();
+    }
+
+    function initQueueDrawerSwipe() {
+      const drawer = document.getElementById('queueDrawer');
+      const header = document.getElementById('queueDrawerHeader');
+      const listEl = document.getElementById('queueListContainer');
+      const backdrop = document.getElementById('queueBackdrop');
+      if (!drawer || !header || !listEl) return;
+
+      let active = false;
+      let dragging = false;
+      let startedInHeader = false;
+      let startY = 0;
+      let startX = 0;
+      let startTime = 0;
+      let currentDy = 0;
+
+      const beginGesture = (clientX, clientY, fromHeader) => {
+        if (!state.isQueueOpen) return;
+        active = true;
+        dragging = false;
+        startedInHeader = fromHeader;
+        startX = clientX;
+        startY = clientY;
+        startTime = performance.now();
+        currentDy = 0;
+      };
+
+      const moveGesture = (clientX, clientY, preventDefaultFn) => {
+        if (!active || !state.isQueueOpen) return;
+        const dy = clientY - startY;
+        const dx = Math.abs(clientX - startX);
+
+        if (!dragging) {
+          if (dy <= 0) {
+            // Upward swipe cancels downward dismiss when inside the scrollable list
+            if (!startedInHeader) active = false;
+            return;
+          }
+          const canPullList = !startedInHeader && listEl.scrollTop <= 0 && dy > 8 && dy > dx;
+          const canPullHeader = startedInHeader && dy > 5 && dy > dx;
+          if (canPullHeader || canPullList) {
+            dragging = true;
+            drawer.style.transition = 'none';
+          } else {
+            return;
+          }
+        }
+
+        if (preventDefaultFn) preventDefaultFn();
+        currentDy = Math.max(0, dy);
+        drawer.style.transform = `translateY(${currentDy}px)`;
+
+        if (backdrop) {
+          const progress = Math.min(1, currentDy / Math.max(180, drawer.offsetHeight || 360));
+          backdrop.style.opacity = String(Math.max(0, 1 - progress));
+        }
+      };
+
+      const endGesture = () => {
+        if (!active) return;
+        const wasDragging = dragging;
+        active = false;
+        dragging = false;
+        if (!wasDragging) return;
+
+        const elapsed = Math.max(1, performance.now() - startTime);
+        const velocity = currentDy / elapsed;
+        const shouldClose = currentDy > 75 || (currentDy > 30 && velocity > 0.35);
+
+        drawer.style.transition = '';
+        drawer.style.transform = '';
+        if (backdrop) backdrop.style.opacity = '';
+
+        if (shouldClose) {
+          audioEngine.playMechanicalClick('tick');
+          toggleQueueDrawer(false);
+        }
+      };
+
+      // Touch swipe on header & top of the list
+      drawer.addEventListener('touchstart', (e) => {
+        if (!e.touches[0] || e.target.closest('button')) return;
+        const fromHeader = Boolean(e.target.closest('#queueDrawerHeader'));
+        if (!fromHeader && listEl.scrollTop > 0) return;
+        beginGesture(e.touches[0].clientX, e.touches[0].clientY, fromHeader);
+      }, { passive: true });
+
+      drawer.addEventListener('touchmove', (e) => {
+        if (!active || !e.touches[0]) return;
+        moveGesture(e.touches[0].clientX, e.touches[0].clientY, () => {
+          if (e.cancelable) e.preventDefault();
+        });
+      }, { passive: false });
+
+      drawer.addEventListener('touchend', endGesture);
+      drawer.addEventListener('touchcancel', endGesture);
+
+      // Mouse drag on header for desktop testing
+      header.addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) return;
+        beginGesture(e.clientX, e.clientY, true);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!active || !startedInHeader) return;
+        moveGesture(e.clientX, e.clientY, () => e.preventDefault());
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (active && startedInHeader) endGesture();
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 9. SHARE MODAL & ADD CUSTOM RADIO STREAM MODAL
+     * ============================================================================
+     */
+    let shareStationRef = null;
+
+    function openShareModal(stationId) {
+      audioEngine.playMechanicalClick('tick');
+      const station = stationId
+        ? (ALL_STATIONS.find(s => s.id === stationId) || getCurrentStation())
+        : getCurrentStation();
+
+      shareStationRef = station;
+      document.getElementById('shareTrackTitle').textContent = `${station.title} • ${station.freq || 'LIVE FM'}`;
+      document.getElementById('shareTrackArtist').textContent = getStationDesc(station);
+      document.getElementById('shareCassettePreview').innerHTML = buildCassetteSVG(station, {
+        spinning: false,
+        progress: 0.35,
+        idPrefix: 'share'
+      });
+      document.getElementById('shareModal').classList.remove('hidden');
+    }
+
+    function closeShareModal() {
+      const modal = document.getElementById('shareModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function shareToTelegramChat() {
+      const st = shareStationRef || getCurrentStation();
+      const channelUrl = 'https://t.me/cloud_deep_music';
+      const text = encodeURIComponent(t('shareMessage', st.title, getStationDesc(st)));
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(channelUrl)}&text=${text}`;
+
+      if (tgWebApp && tgWebApp.openTelegramLink) {
+        tgWebApp.openTelegramLink(shareUrl);
+      } else {
+        window.open(shareUrl, '_blank');
+      }
+      closeShareModal();
+    }
+
+    function copyShareLink() {
+      const st = shareStationRef || getCurrentStation();
+      const shareText = `${t('shareMessage', st.title, getStationDesc(st))} — https://t.me/cloud_deep_music`;
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = shareText;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(t('toastCopied'));
+      } catch (err) {
+        showToast(t('toastCopyErr'));
+      }
+      closeShareModal();
+    }
+
+    function openAddStreamModal() {
+      audioEngine.playMechanicalClick('tick');
+      const modal = document.getElementById('addStreamModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeAddStreamModal() {
+      const modal = document.getElementById('addStreamModal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function saveCustomRadioStream() {
+      const nameEl = document.getElementById('customStreamNameInput');
+      const genreEl = document.getElementById('customStreamGenreInput');
+      const urlEl = document.getElementById('customStreamUrlInput');
+
+      const name = (nameEl.value || '').trim();
+      const genre = (genreEl.value || '').trim() || t('defaultCustomGenre');
+      const url = (urlEl.value || '').trim();
+
+      if (!name || !/^https?:\/\//i.test(url)) {
+        showToast(t('toastInvalidUrl'));
+        return;
+      }
+
+      const newStation = {
+        id: `custom-${Date.now()}`,
+        title: name,
+        artist: genre,
+        freq: `${(88.2 + ((ALL_STATIONS.length * 1.4) % 19.5)).toFixed(1)} FM`,
+        tags: ['Custom'],
+        isCustom: true,
+        streamUrl: url,
+        fallbackUrls: []
+      };
+
+      customStations.push(newStation);
+      ALL_STATIONS = [...RADIO_STATIONS, ...customStations];
+      persistCustomStations();
+
+      nameEl.value = '';
+      genreEl.value = '';
+      urlEl.value = '';
+      closeAddStreamModal();
+
+      selectAndPlayStation(newStation.id, true, true);
+      showToast(t('toastAdded', newStation.title));
+    }
+
+    function deleteCustomStation(stationId, event) {
+      if (event) event.stopPropagation();
+      audioEngine.playMechanicalClick('tick');
+      customStations = customStations.filter(s => s.id !== stationId);
+      ALL_STATIONS = [...RADIO_STATIONS, ...customStations];
+      state.favorites.delete(stationId);
+      persistCustomStations();
+      persistUserPrefs();
+
+      if (state.currentStationId === stationId) {
+        state.currentStationId = ALL_STATIONS[0].id;
+        if (state.isPlaying) {
+          audioEngine.tuneStation(ALL_STATIONS[0]);
+        }
+      }
+      renderAll();
+      showToast(t('toastRemovedCustom'));
+    }
+
+    /**
+     * ============================================================================
+     * 10. ANALOG FM TUNER DIAL (0–9), TIMERS & APP INITIALIZATION
+     * ============================================================================
+     */
+    function initTunerScale() {
+      const scaleEl = document.getElementById('tunerScale');
+      if (!scaleEl) return;
+      let html = '';
+      for (let i = 0; i <= 9; i++) {
+        html += `<div class="flex items-end gap-[3px]">
+          <span class="opacity-95">${i}</span>
+          ${i < 9 ? `<span class="inline-block w-[1px] h-1.5 bg-white/40 mb-[2px]"></span><span class="inline-block w-[1px] h-2 bg-white/60 mb-[2px]"></span><span class="inline-block w-[1px] h-1.5 bg-white/40 mb-[2px]"></span>` : ''}
+        </div>`;
+      }
+      scaleEl.innerHTML = html;
+    }
+
+    function initTunerDial() {
+      const trackEl = document.getElementById('tunerTrack');
+      if (!trackEl) return;
+
+      let lastDialIdx = -1;
+
+      const handlePointerAtX = (clientX, commitTune = false) => {
+        const rect = trackEl.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+        const count = ALL_STATIONS.length;
+        if (!count) return;
+
+        const targetIdx = Math.min(count - 1, Math.max(0, Math.round(ratio * (count - 1))));
+        const targetStation = ALL_STATIONS[targetIdx];
+
+        const pct = (ratio * 100).toFixed(2) + '%';
+        document.getElementById('tunerNeedle').style.left = pct;
+        document.getElementById('tunerProgressGlow').style.width = pct;
+
+        if (targetStation && (targetIdx !== lastDialIdx || commitTune)) {
+          if (targetStation.id !== state.currentStationId) {
+            lastDialIdx = targetIdx;
+            selectAndPlayStation(targetStation.id, false, true);
+            showToast(`${targetStation.freq || 'FM'} • ${targetStation.title}`);
+          } else if (commitTune) {
+            updateProgressUI();
+          }
+        }
+      };
+
+      trackEl.addEventListener('mousedown', (e) => {
+        state.isScrubbing = true;
+        lastDialIdx = -1;
+        handlePointerAtX(e.clientX, true);
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!state.isScrubbing) return;
+        handlePointerAtX(e.clientX, false);
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (state.isScrubbing) {
+          state.isScrubbing = false;
+          updateProgressUI();
+        }
+      });
+
+      trackEl.addEventListener('touchstart', (e) => {
+        if (e.touches[0]) {
+          state.isScrubbing = true;
+          lastDialIdx = -1;
+          handlePointerAtX(e.touches[0].clientX, true);
+        }
+      }, { passive: true });
+
+      trackEl.addEventListener('touchmove', (e) => {
+        if (state.isScrubbing && e.touches[0]) {
+          handlePointerAtX(e.touches[0].clientX, false);
+        }
+      }, { passive: true });
+
+      trackEl.addEventListener('touchend', () => {
+        if (state.isScrubbing) {
+          state.isScrubbing = false;
+          updateProgressUI();
+        }
+      });
+    }
+
+    function initKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          togglePlayPause();
+        } else if (e.code === 'Escape') {
+          closeShareModal();
+          closeAddStreamModal();
+          if (state.isQueueOpen) toggleQueueDrawer(false);
+          else if (state.activeTab !== 'deck') switchTab('deck');
+        }
+      });
+    }
+
+    function startRadioTicker() {
+      let lastTick = performance.now();
+      setInterval(() => {
+        const now = performance.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+
+        // Check Sleep Timer
+        if (state.sleepMinutes > 0 && state.sleepEndsAt > 0 && Date.now() >= state.sleepEndsAt) {
+          state.sleepMinutes = 0;
+          state.sleepEndsAt = 0;
+          if (state.isPlaying) {
+            state.isPlaying = false;
+            audioEngine.pause();
+          }
+          renderAll();
+          showToast(t('toastSleepDone'));
+          return;
+        }
+
+        if (!state.isPlaying || state.isScrubbing) return;
+        if (state.streamStatus === 'live') {
+          state.airTimeSeconds += dt;
+          updateProgressUI();
+        }
+      }, 250);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initTelegramMiniApp();
+      updateClock();
+      setInterval(updateClock, 30000);
+      initTunerScale();
+      initTunerDial();
+      initQueueDrawerSwipe();
+      initKeyboardShortcuts();
+      startRadioTicker();
+      setLanguage(state.lang, true);
+      switchTab('deck', true);
+    });
+  </script>
+</body>
+</html>
