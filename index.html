@@ -2135,7 +2135,7 @@
       },
       freq: 'CH 00 • DAT',
       tags: ['Ambient', 'Space', 'Chill'],
-      streamUrl: './klf-chillout.mp3',
+      streamUrl: '/api/chillout',
       fallbackUrls: []
     };
 
@@ -3104,14 +3104,22 @@
 
         if (state.tapeWarmth) this.initContext();
 
-        const isSecretKlf = Boolean(station && (station.isSecret || station.id === SECRET_KLF_STATION_ID));
+        const isSecretKlf = Boolean(
+          station && (
+            station.isSecret ||
+            station.id === SECRET_KLF_STATION_ID ||
+            station.streamUrl === '/api/chillout'
+          )
+        );
         this.htmlAudio.loop = isSecretKlf;
 
         if (isSecretKlf) {
+          this.htmlAudio.removeAttribute('crossOrigin');
           const savedPos = loadSavedKlfPosition();
           this.pendingSeekTime = savedPos;
           state.airTimeSeconds = savedPos;
         } else {
+          this.htmlAudio.crossOrigin = 'anonymous';
           this.pendingSeekTime = 0;
           state.airTimeSeconds = 0;
         }
