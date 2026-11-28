@@ -2135,7 +2135,7 @@
       },
       freq: 'CH 00 • DAT',
       tags: ['Ambient', 'Space', 'Chill'],
-      streamUrl: '/api/chillout',
+      streamUrl: 'https://github.com/merlionads-dotcom/Deep_radio/releases/download/v1.0/klf-chillout.mp3',
       fallbackUrls: []
     };
 
@@ -3108,10 +3108,16 @@
           station && (
             station.isSecret ||
             station.id === SECRET_KLF_STATION_ID ||
-            station.streamUrl === '/api/chillout'
+            String(station.streamUrl || '').includes('github.com')
           )
         );
         this.htmlAudio.loop = isSecretKlf;
+
+        this.activeUrls = [station.streamUrl, ...(station.fallbackUrls || [])].filter(Boolean);
+        this.urlAttemptIdx = 0;
+        state.streamStatus = 'tuning';
+
+        this.htmlAudio.pause();
 
         if (isSecretKlf) {
           this.htmlAudio.removeAttribute('crossOrigin');
@@ -3124,12 +3130,8 @@
           state.airTimeSeconds = 0;
         }
 
-        this.activeUrls = [station.streamUrl, ...(station.fallbackUrls || [])].filter(Boolean);
-        this.urlAttemptIdx = 0;
-        state.streamStatus = 'tuning';
-
-        this.htmlAudio.pause();
         this.htmlAudio.src = this.activeUrls[0];
+        this.htmlAudio.load();
 
         const playPromise = this.htmlAudio.play();
         if (playPromise && typeof playPromise.catch === 'function') {
