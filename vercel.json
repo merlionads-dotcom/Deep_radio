@@ -1,9 +1,0 @@
-{
-  "rewrites": [
-    {
-      "source": "/klf-chillout.mp3",
-      "destination": "https://github.com"
-    }
-  ]
-}
-
