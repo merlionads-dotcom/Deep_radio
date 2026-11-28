@@ -519,6 +519,217 @@
       color: rgba(209, 250, 229, 0.48) !important;
     }
 
+    /* Secret Mode Studio Overdrive Illumination (isSecretOverdrive === true) */
+    .secret-overdrive-strip {
+      display: none;
+    }
+
+    body.secret-mode .secret-overdrive-strip {
+      display: flex;
+    }
+
+    .overdrive-led-pill {
+      font-size: 7px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: rgba(7, 16, 13, 0.72);
+      border: 1px solid rgba(52, 211, 153, 0.2);
+      color: rgba(167, 243, 208, 0.34);
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.secret-mode.secret-overdrive .overdrive-led-pill {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #6ee7b7;
+      color: #ecfdf5;
+      text-shadow: 0 0 8px #34D399, 0 0 16px rgba(52, 211, 153, 0.9);
+      box-shadow:
+        0 0 10px rgba(52, 211, 153, 0.55),
+        inset 0 0 8px rgba(110, 231, 183, 0.38);
+    }
+
+    body.secret-mode.secret-overdrive #deckVfdScreen {
+      border-color: rgba(110, 231, 183, 0.75);
+      box-shadow:
+        inset 0 2px 12px rgba(0, 0, 0, 0.92),
+        0 0 18px rgba(52, 211, 153, 0.45),
+        0 0 36px rgba(16, 185, 129, 0.24);
+    }
+
+    body.secret-mode.secret-overdrive #vfdCounter {
+      color: #a7f3d0 !important;
+      text-shadow:
+        0 0 8px #34D399,
+        0 0 18px #34D399,
+        0 0 32px rgba(110, 231, 183, 0.95) !important;
+    }
+
+    body.secret-mode.secret-overdrive .vu-seg {
+      background: #34D399;
+      box-shadow: 0 0 8px #34D399, 0 0 14px rgba(110, 231, 183, 0.85);
+    }
+
+    body.secret-mode.secret-overdrive .vu-seg.is-amber {
+      background: #6ee7b7;
+      box-shadow: 0 0 9px #6ee7b7, 0 0 16px rgba(52, 211, 153, 0.95);
+    }
+
+    body.secret-mode.secret-overdrive .deck-bay-bezel {
+      border-color: rgba(110, 231, 183, 0.65);
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.45),
+        0 0 24px rgba(52, 211, 153, 0.48),
+        0 10px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    body.secret-mode.secret-overdrive .deck-bay-well {
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(52, 211, 153, 0.56) 0%, rgba(16, 185, 129, 0.24) 55%, rgba(6, 20, 15, 0.94) 86%),
+        linear-gradient(180deg, #06120e 0%, #0f2920 52%, #06120e 100%) !important;
+      box-shadow:
+        inset 0 0 28px rgba(52, 211, 153, 0.52),
+        inset 0 0 10px rgba(167, 243, 208, 0.42),
+        inset 0 0 0 1.5px rgba(110, 231, 183, 0.6) !important;
+    }
+
+    body.secret-mode.secret-overdrive .deck-amber-glow {
+      opacity: 1 !important;
+      background:
+        radial-gradient(circle at 31% 49%, rgba(110, 231, 183, 0.72) 0%, rgba(52, 211, 153, 0.34) 36%, transparent 66%),
+        radial-gradient(circle at 69% 49%, rgba(110, 231, 183, 0.72) 0%, rgba(52, 211, 153, 0.34) 36%, transparent 66%),
+        radial-gradient(ellipse at 50% 50%, rgba(52, 211, 153, 0.48) 0%, transparent 80%) !important;
+    }
+
+    body.secret-mode.secret-overdrive #verticalCassetteMount {
+      filter:
+        drop-shadow(0 0 14px rgba(52, 211, 153, 0.65))
+        drop-shadow(0 12px 20px rgba(0, 0, 0, 0.65));
+    }
+
+    body.secret-mode.secret-overdrive #verticalCassetteMount .reel-spin circle[stroke],
+    body.secret-mode.secret-overdrive #verticalCassetteMount rect[rx="28"] {
+      filter: drop-shadow(0 0 6px rgba(110, 231, 183, 0.9));
+    }
+
+    body.secret-mode.secret-overdrive .bay-amber-led {
+      background: #ecfdf5 !important;
+      border-color: #ffffff !important;
+      box-shadow:
+        0 0 8px #6ee7b7,
+        0 0 18px #34D399,
+        0 0 28px rgba(52, 211, 153, 0.95) !important;
+    }
+
+    /* Full Control Panel Overdrive Illumination: Channel Scale, Transport Icons, Timers & Brand */
+    #tunerScale .detent-num-btn,
+    #tunerScale .detent-tick,
+    #tunerDetentPips .station-detent-pip,
+    #tunerProgressGlow,
+    #tunerNeedle,
+    #deckCurrentTime,
+    #deckTotalTime,
+    #deckAudioBadge,
+    #deckBrandLabel,
+    #liveChannelDot,
+    .deck-deck-icon,
+    .deck-transport-icons,
+    #deckCenterIconTop {
+      transition: color 0.35s ease, text-shadow 0.35s ease, box-shadow 0.35s ease, background 0.35s ease, border-color 0.35s ease, filter 0.35s ease;
+    }
+
+    body.secret-mode.secret-overdrive #tunerScale .detent-num-btn {
+      color: #6EE7B7 !important;
+      text-shadow:
+        0 0 8px rgba(52, 211, 153, 0.8),
+        0 0 14px rgba(16, 185, 129, 0.55) !important;
+    }
+
+    body.secret-mode.secret-overdrive #tunerScale .detent-num-btn.is-active {
+      color: #ecfdf5 !important;
+      text-shadow:
+        0 0 8px #34D399,
+        0 0 16px rgba(110, 231, 183, 0.95) !important;
+    }
+
+    body.secret-mode.secret-overdrive #tunerScale .detent-tick {
+      background: #34D399 !important;
+      box-shadow: 0 0 6px rgba(52, 211, 153, 0.85) !important;
+    }
+
+    body.secret-mode.secret-overdrive #tunerDetentPips .station-detent-pip {
+      background: #34D399 !important;
+      border-color: #ecfdf5 !important;
+      box-shadow:
+        0 0 6px #34D399,
+        0 0 12px rgba(52, 211, 153, 0.85) !important;
+    }
+
+    body.secret-mode.secret-overdrive #tunerProgressGlow {
+      background: linear-gradient(90deg, #10b981, #6EE7B7) !important;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.9) !important;
+    }
+
+    body.secret-mode.secret-overdrive #tunerNeedle {
+      border-color: #6EE7B7 !important;
+      box-shadow:
+        0 0 12px rgba(52, 211, 153, 0.9),
+        0 0 22px rgba(16, 185, 129, 0.65),
+        inset 0 1px 2px #ffffff !important;
+    }
+
+    body.secret-mode.secret-overdrive .station-knob-play {
+      color: #10b981 !important;
+      filter: drop-shadow(0 0 5px rgba(52, 211, 153, 0.95)) !important;
+    }
+
+    body.secret-mode.secret-overdrive #deckCurrentTime,
+    body.secret-mode.secret-overdrive #deckTotalTime {
+      color: #A7F3D0 !important;
+      text-shadow:
+        0 0 8px rgba(52, 211, 153, 0.85),
+        0 0 16px rgba(16, 185, 129, 0.55) !important;
+    }
+
+    body.secret-mode.secret-overdrive #deckAudioBadge {
+      color: #ecfdf5 !important;
+      background: rgba(16, 185, 129, 0.22) !important;
+      border: 1px solid rgba(110, 231, 183, 0.6) !important;
+      text-shadow: 0 0 8px rgba(52, 211, 153, 0.9) !important;
+      box-shadow: 0 0 12px rgba(52, 211, 153, 0.4) !important;
+    }
+
+    body.secret-mode.secret-overdrive .deck-deck-icon,
+    body.secret-mode.secret-overdrive .deck-transport-icons,
+    body.secret-mode.secret-overdrive #deckCenterIconTop {
+      color: #A7F3D0 !important;
+      filter: drop-shadow(0 0 6px rgba(52, 211, 153, 0.85)) !important;
+    }
+
+    body.secret-mode.secret-overdrive .led-dot.is-on {
+      background: #ecfdf5 !important;
+      box-shadow:
+        0 0 8px #6EE7B7,
+        0 0 16px #34D399 !important;
+    }
+
+    body.secret-mode.secret-overdrive #deckBrandLabel {
+      color: #A7F3D0 !important;
+      text-shadow:
+        0 0 10px #10B981,
+        0 0 20px rgba(16, 185, 129, 0.6) !important;
+    }
+
+    body.secret-mode.secret-overdrive #liveChannelDot {
+      background-color: #6EE7B7 !important;
+      box-shadow:
+        0 0 8px #34D399,
+        0 0 16px #10B981,
+        0 0 24px rgba(52, 211, 153, 0.9) !important;
+    }
+
     @keyframes brandHintPulse {
       0% { transform: scale(1); text-shadow: 0 0 0 rgba(52, 211, 153, 0); }
       40% { transform: scale(1.06); text-shadow: 0 0 12px rgba(52, 211, 153, 0.95); }
@@ -1264,6 +1475,14 @@
                 </div>
               </div>
 
+              <!-- Hidden Studio Overdrive LED Indicators (Visible when CH 00 is active) -->
+              <div id="secretOverdriveStrip" class="secret-overdrive-strip w-full max-w-[258px] items-center justify-between gap-1 px-0.5 shrink-0">
+                <span class="overdrive-led-pill">DOLBY HX PRO</span>
+                <span class="overdrive-led-pill">METAL IV</span>
+                <span class="overdrive-led-pill">DAT LOCK</span>
+                <span class="overdrive-led-pill">OPTICAL OUT</span>
+              </div>
+
               <!-- Compact 1990s Stereo Cassette Compartment -->
               <div class="deck-bay-bezel cursor-pointer shrink-0" onclick="togglePlayPause()" title="Play / Pause">
                 <div class="flex items-center justify-between px-1.5 pb-1 text-[7px] font-mono-tech tracking-[0.13em] text-zinc-400/90">
@@ -1335,7 +1554,7 @@
 
                 <!-- 3 Tactile Mechanical Keys -->
                 <div class="flex flex-col items-center">
-                  <div class="flex items-center justify-between w-[166px] px-4 mb-1 text-zinc-900/85">
+                  <div class="deck-transport-icons flex items-center justify-between w-[166px] px-4 mb-1 text-zinc-900/85">
                     <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
                     <span id="deckCenterIconTop">
                       <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
@@ -1648,11 +1867,11 @@
               <button
                 id="shareCardPrimaryBtn"
                 type="button"
-                onclick="sharePostcardNative()"
+                onclick="shareWaveToTelegram()"
                 class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 active:scale-[0.99] text-zinc-950 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
               >
-                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
-                <span data-i18n="shareCardBtn">Поделиться открыткой</span>
+                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+                <span data-i18n="shareCardBtn">Отправить волну в Telegram</span>
               </button>
               <button
                 type="button"
@@ -1660,7 +1879,7 @@
                 class="w-full py-2 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 active:scale-[0.99] text-white/90 text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
               >
                 <svg class="w-3.5 h-3.5 shrink-0 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
-                <span data-i18n="shareDownloadBtn">Скачать PNG</span>
+                <span data-i18n="shareDownloadBtn">Сохранить открытку (PNG)</span>
               </button>
             </div>
           </div>
@@ -1841,10 +2060,10 @@
         shareAutographLabel: 'Автограф / заметка',
         shareAutographPlaceholder: 'В эфире у @username',
         shareQrToggleLabel: 'Показывать QR-код',
-        shareCardBtn: 'Поделиться открыткой',
-        shareDownloadBtn: 'Скачать PNG',
+        shareCardBtn: 'Отправить волну в Telegram',
+        shareDownloadBtn: 'Сохранить открытку (PNG)',
         toastCardShared: 'Открытка отправлена!',
-        toastCardSavedAndCopied: 'Открытка сохранена, ссылка скопирована',
+        toastCardSavedAndCopied: 'Открытка сохранена в загрузки, ссылка скопирована!',
         addModalTitle: 'Добавить радио-волну',
         addModalDesc: 'Вставь прямую HTTPS-ссылку на радиопоток (MP3 / AAC) — станция сохранится в приемнике и получит свою уникальную кассету.',
         addLabelName: 'Название станции',
@@ -1940,10 +2159,10 @@
         shareAutographLabel: 'Autograph / note',
         shareAutographPlaceholder: 'On air with @username',
         shareQrToggleLabel: 'Show QR code',
-        shareCardBtn: 'Share Postcard',
-        shareDownloadBtn: 'Download PNG',
+        shareCardBtn: 'Send Wave in Telegram',
+        shareDownloadBtn: 'Save Postcard (PNG)',
         toastCardShared: 'Postcard shared!',
-        toastCardSavedAndCopied: 'Postcard saved, link copied',
+        toastCardSavedAndCopied: 'Postcard saved to downloads, link copied!',
         addModalTitle: 'Add Radio Station',
         addModalDesc: 'Paste a direct HTTPS stream URL (MP3 / AAC) — it will be saved locally with its own unique cassette design.',
         addLabelName: 'Station Name',
@@ -2039,10 +2258,10 @@
         shareAutographLabel: '签名 / 备注',
         shareAutographPlaceholder: '正在收听 @username',
         shareQrToggleLabel: '显示二维码',
-        shareCardBtn: '分享明信片',
-        shareDownloadBtn: '下载 PNG',
+        shareCardBtn: '发送到 Telegram',
+        shareDownloadBtn: '保存明信片 (PNG)',
         toastCardShared: '明信片已分享！',
-        toastCardSavedAndCopied: '明信片已保存，链接已复制',
+        toastCardSavedAndCopied: '明信片已保存至下载，链接已复制！',
         addModalTitle: '添加在线电台',
         addModalDesc: '粘贴直接的 HTTPS 音频流链接（MP3 / AAC），电台将保存在本地并获得专属磁带外观。',
         addLabelName: '电台名称',
@@ -2438,6 +2657,7 @@
       lang: detectInitialLanguage(),
       theme: loadSavedTheme(),
       isSecretMode: loadSavedSecretMode(),
+      isSecretOverdrive: false,
       activeTab: 'deck',
       currentStationId: 'st-space',
       isPlaying: false,
@@ -2526,9 +2746,38 @@
       return state.isSecretMode && state.currentStationId === SECRET_KLF_STATION_ID;
     }
 
+    function syncThemeButtonVisuals() {
+      const nightIcon = document.getElementById('themeIconNight');
+      const dayIcon = document.getElementById('themeIconDay');
+      const led = document.getElementById('themeLed');
+      if (isSecretKlfStationSelected()) {
+        if (nightIcon) nightIcon.classList.toggle('hidden', state.isSecretOverdrive);
+        if (dayIcon) {
+          dayIcon.classList.toggle('hidden', !state.isSecretOverdrive);
+          dayIcon.classList.remove('text-amber-600');
+          dayIcon.classList.add('text-emerald-300');
+        }
+        if (led) led.classList.toggle('is-on', state.isSecretOverdrive);
+        return;
+      }
+
+      if (dayIcon) {
+        dayIcon.classList.add('text-amber-600');
+        dayIcon.classList.remove('text-emerald-300');
+      }
+      if (nightIcon) nightIcon.classList.toggle('hidden', state.theme !== 'night');
+      if (dayIcon) dayIcon.classList.toggle('hidden', state.theme !== 'day');
+      if (led) led.classList.toggle('is-on', state.theme === 'night');
+    }
+
     function applySecretModeVisuals() {
       const activeEmerald = isSecretKlfStationSelected();
+      if (!activeEmerald) {
+        state.isSecretOverdrive = false;
+      }
       document.body.classList.toggle('secret-mode', activeEmerald);
+      document.body.classList.toggle('secret-overdrive', activeEmerald && state.isSecretOverdrive);
+      syncThemeButtonVisuals();
       if (tgWebApp && isRunningInTelegram) {
         try {
           if (activeEmerald) {
@@ -2552,13 +2801,6 @@
       document.body.classList.toggle('theme-night', normalized === 'night');
       document.body.classList.toggle('theme-day', normalized === 'day');
 
-      const nightIcon = document.getElementById('themeIconNight');
-      const dayIcon = document.getElementById('themeIconDay');
-      const led = document.getElementById('themeLed');
-      if (nightIcon) nightIcon.classList.toggle('hidden', normalized !== 'night');
-      if (dayIcon) dayIcon.classList.toggle('hidden', normalized !== 'day');
-      if (led) led.classList.toggle('is-on', normalized === 'night');
-
       applySecretModeVisuals();
 
       persistUserPrefs();
@@ -2569,6 +2811,22 @@
     }
 
     function toggleAppTheme() {
+      if (isSecretKlfStationSelected()) {
+        state.isSecretOverdrive = !state.isSecretOverdrive;
+        if (tgWebApp && tgWebApp.HapticFeedback && tgWebApp.HapticFeedback.impactOccurred) {
+          try {
+            tgWebApp.HapticFeedback.impactOccurred('medium');
+          } catch (e) {}
+        }
+        audioEngine.playMechanicalClick('tick');
+        applySecretModeVisuals();
+        showToast(
+          state.isSecretOverdrive
+            ? '⚡ STUDIO OVERDRIVE: PHOSPHOR ILLUMINATION ON'
+            : '🌙 PASTORAL NIGHT MODE: SOFT GLOW'
+        );
+        return;
+      }
       applyAppTheme(state.theme === 'night' ? 'day' : 'night', false);
     }
 
@@ -4335,6 +4593,14 @@
       }
     }
 
+    function toggleTapeWarmth() {
+      audioEngine.playMechanicalClick('tick');
+      state.tapeWarmth = !state.tapeWarmth;
+      audioEngine.setTapeWarmth(state.tapeWarmth);
+      renderDeckView();
+      showToast(state.tapeWarmth ? t('toastWarmthOn') : t('toastWarmthOff'));
+    }
+
     function toggleFavoriteById(stationId, event) {
       if (event) event.stopPropagation();
       audioEngine.playMechanicalClick('tick');
@@ -5225,96 +5491,109 @@
       }
     }
 
-    function canvasToPngFile(canvas) {
-      return new Promise((resolve) => {
-        if (!canvas) return resolve({ blob: null, file: null });
-        try {
-          canvas.toBlob((blob) => {
-            if (!blob) return resolve({ blob: null, file: null });
-            let file = null;
-            try {
-              file = new File([blob], 'cloud-deep-radio.png', { type: 'image/png' });
-            } catch (e) {}
-            shareCachedPngBlob = blob;
-            shareCachedPngFile = file;
-            resolve({ blob, file });
-          }, 'image/png');
-        } catch (e) {
-          resolve({ blob: null, file: null });
-        }
-      });
-    }
-
-    function saveCardAndCopyLinkFallback(blob, deepLink) {
-      if (blob) {
-        triggerPngBlobDownload(blob, 'cloud-deep-radio.png');
-      }
-      copyTextToClipboardSilent(deepLink);
-      showToast(t('toastCardSavedAndCopied'));
-    }
-
-    async function sharePostcardNative() {
+    function shareWaveToTelegram() {
       audioEngine.playMechanicalClick('press');
       const st = shareStationRef || getCurrentStation();
       if (!st) return;
 
-      const canvas = shareStoryCanvasRef || generateStoryCardPng(st);
+      const userAutograph = (shareCardState.autograph || '').trim();
+      const stationName = st.title || 'Cloud Deep Radio';
       const deepLink = buildDirectStationShareUrl(st);
-      const autograph = (shareCardState.autograph || '').trim() || 'В эфире Cloud Deep Radio';
-      const shareText = `${autograph}\nСлушать волну: ${deepLink}`;
+      const shareText = `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир: ${deepLink}`;
+      const { file } = getPreparedPostcardSync(st);
 
-      let blob = shareCachedPngBlob;
-      let file = shareCachedPngFile;
-      if (!blob || !file) {
-        const prepared = await canvasToPngFile(canvas);
-        blob = prepared.blob;
-        file = prepared.file;
-      }
-
-      if (navigator.share && file && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try {
-          await navigator.share({
+      // 1. Native system Share Sheet with PNG postcard file (iOS / modern Android / desktop browsers)
+      if (navigator.share) {
+        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({
             files: [file],
             title: 'Cloud Deep Radio',
             text: shareText
+          }).catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            navigator.share({
+              title: 'Cloud Deep Radio',
+              text: `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}`,
+              url: deepLink
+            }).catch(() => {});
           });
-          showToast(t('toastCardShared'));
           return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
         }
+
+        // 2. Native system Share Sheet with title, text & direct wave URL (Telegram WebView / browsers without file share)
+        navigator.share({
+          title: 'Cloud Deep Radio',
+          text: `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}`,
+          url: deepLink
+        }).catch((err) => {
+          if (err && err.name === 'AbortError') return;
+          const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(deepLink)}&text=${encodeURIComponent(`🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир:`)}`;
+          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+            window.Telegram.WebApp.openTelegramLink(tgShareUrl);
+          } else {
+            window.open(tgShareUrl, '_blank', 'noopener,noreferrer');
+          }
+        });
+        return;
       }
 
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: 'Cloud Deep Radio',
-            text: shareText,
-            url: deepLink
-          });
-          showToast(t('toastCardShared'));
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
+      // 3. Fallback when navigator.share is not supported at all
+      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(deepLink)}&text=${encodeURIComponent(`🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир:`)}`;
+      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
+        window.Telegram.WebApp.openTelegramLink(tgShareUrl);
+      } else {
+        copyTextToClipboardSilent(shareText);
+        showToast(t('toastCopied'));
       }
-
-      saveCardAndCopyLinkFallback(blob, deepLink);
     }
 
-    async function downloadPostcardPng() {
+    function downloadPostcardPng() {
       audioEngine.playMechanicalClick('tick');
       const st = shareStationRef || getCurrentStation();
       const canvas = shareStoryCanvasRef || generateStoryCardPng(st);
       const deepLink = buildDirectStationShareUrl(st);
 
-      let blob = shareCachedPngBlob;
-      if (!blob) {
-        const prepared = await canvasToPngFile(canvas);
-        blob = prepared.blob;
+      let dataUrl = '';
+      if (canvas) {
+        try {
+          dataUrl = canvas.toDataURL('image/png');
+        } catch (e) {}
       }
 
-      saveCardAndCopyLinkFallback(blob, deepLink);
+      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+      const canUseTgDownload = Boolean(
+        tg &&
+        typeof tg.downloadFile === 'function' &&
+        typeof tg.isVersionAtLeast === 'function' &&
+        tg.isVersionAtLeast('8.0') &&
+        /^https:\/\//i.test(dataUrl)
+      );
+
+      if (canUseTgDownload) {
+        try {
+          tg.downloadFile({
+            url: dataUrl,
+            file_name: 'cloud-deep-radio.png'
+          });
+        } catch (e) {
+          const a = document.createElement('a');
+          a.href = dataUrl;
+          a.download = 'cloud-deep-radio.png';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+      } else if (dataUrl) {
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = 'cloud-deep-radio.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+      }
+
+      copyTextToClipboardSilent(deepLink);
+      showToast(t('toastCardSavedAndCopied'));
     }
 
     function openAddStreamModal() {
