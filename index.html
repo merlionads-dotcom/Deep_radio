@@ -1868,6 +1868,39 @@
           </div>
         </div>
 
+        <!-- Compact Cross-App Share Sheet (System Share / Telegram / Copy Link) -->
+        <div id="shareActionSheet" onclick="if(event.target===this) closeShareSheet()" class="hidden absolute inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end justify-center p-3">
+          <div class="w-full max-w-[360px] rounded-2xl bg-[#1c1d21] border border-white/15 p-4 shadow-2xl text-white">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div class="min-w-0">
+                <div class="text-[10px] font-mono-tech uppercase tracking-wider text-orange-400">ПОДЕЛИТЬСЯ ЭФИРОМ</div>
+                <div id="shareSheetStationTitle" class="text-sm font-bold text-white truncate">Space • 88.5 FM</div>
+              </div>
+              <button type="button" onclick="closeShareSheet()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer shrink-0">✕</button>
+            </div>
+
+            <div id="shareSheetLinkPreview" class="px-3 py-2 rounded-xl bg-black/40 border border-white/10 text-[11px] font-mono-tech text-white/75 truncate mb-3 select-all">
+              https://t.me/deep_radio_online_bot/radio?startapp=station_st-space
+            </div>
+
+            <div class="space-y-2">
+              <button type="button" onclick="triggerSystemShareFromSheet()" class="w-full py-2.5 px-3.5 rounded-xl bg-orange-600 hover:bg-orange-500 active:scale-[0.99] text-white text-xs font-semibold flex items-center justify-center gap-2 transition cursor-pointer shadow-lg">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                <span>Другие мессенджеры (WhatsApp, MAX...)</span>
+              </button>
+
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="triggerTelegramShareFromSheet()" class="py-2.5 px-3 rounded-xl bg-[#24A1DE]/20 hover:bg-[#24A1DE]/30 border border-[#24A1DE]/45 text-sky-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <span>В чат Telegram</span>
+                </button>
+                <button type="button" onclick="triggerCopyLinkFromSheet()" class="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/15 border border-white/15 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition cursor-pointer">
+                  <span>Скопировать</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- Custom Non-blocking Toast Notification -->
         <div id="toastBanner" class="pointer-events-none absolute top-12 left-1/2 -translate-x-1/2 z-[60] px-3.5 py-2 rounded-full bg-zinc-950/90 border border-white/15 text-[11px] font-medium text-white shadow-xl backdrop-blur-md opacity-0 -translate-y-2 transition-all duration-250 whitespace-nowrap">
           Cloud Deep Radio
@@ -4657,6 +4690,9 @@
     }
 
     function copyTextToClipboardSilent(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text).catch(() => {});
+      }
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
@@ -4673,13 +4709,10 @@
       }
     }
 
-    function shareCurrentStationOneClick(stationId) {
-      audioEngine.playMechanicalClick('press');
-      const currentStation = stationId
-        ? (ALL_STATIONS.find(s => s.id === stationId) || getCurrentStation())
-        : getCurrentStation();
-      if (!currentStation) return;
+    let activeShareStation = null;
 
+    function getSharePayload(station) {
+      const currentStation = station || activeShareStation || getCurrentStation();
       const stationName = currentStation.name || currentStation.title || 'Cloud Deep Radio';
       const deepLink = `https://t.me/deep_radio_online_bot/radio?startapp=station_${currentStation.id}`;
       const isSecretWave = Boolean(currentStation.isSecret || currentStation.id === SECRET_KLF_STATION_ID);
@@ -4687,47 +4720,75 @@
         ? `🐑 Нашел секретную кассету «${stationName}» на Cloud Deep Radio`
         : `🎧 Слушаю волну «${stationName}» на Cloud Deep Radio`;
       const tgShareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(deepLink) + '&text=' + encodeURIComponent(shareText);
+      return { currentStation, stationName, deepLink, shareText, tgShareUrl };
+    }
 
-      // 1) Primary: Native OS Share Sheet (WhatsApp, MAX, Telegram, Copy, etc.) — works both in Browser and Telegram WebView
+    function closeShareSheet() {
+      const sheet = document.getElementById('shareActionSheet');
+      if (sheet) sheet.classList.add('hidden');
+    }
+
+    function shareCurrentStationOneClick(stationId) {
+      audioEngine.playMechanicalClick('press');
+      const station = stationId
+        ? (ALL_STATIONS.find(s => s.id === stationId) || getCurrentStation())
+        : getCurrentStation();
+      if (!station) return;
+
+      activeShareStation = station;
+      const { stationName, deepLink } = getSharePayload(station);
+
+      const titleEl = document.getElementById('shareSheetStationTitle');
+      const linkEl = document.getElementById('shareSheetLinkPreview');
+      const sheet = document.getElementById('shareActionSheet');
+
+      if (titleEl) titleEl.textContent = `${stationName} • ${station.freq || 'LIVE FM'}`;
+      if (linkEl) linkEl.textContent = deepLink;
+      if (sheet) sheet.classList.remove('hidden');
+    }
+
+    function triggerSystemShareFromSheet() {
+      const { shareText, deepLink } = getSharePayload();
+      const combinedText = `${shareText}\n${deepLink}`;
+
+      // Inside Android Telegram WebView, navigator.share({ url }) is intercepted by Telegram's internal forwarder.
+      // Passing only { title, text } with the link inside text forces Android/iOS to open the real OS Share Sheet (WhatsApp, MAX, etc.)!
       if (typeof navigator.share === 'function') {
         navigator.share({
           title: 'Cloud Deep Radio',
-          text: shareText,
-          url: deepLink
+          text: combinedText
+        }).then(() => {
+          closeShareSheet();
         }).catch((err) => {
           if (err && err.name === 'AbortError') return;
-          if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
-            tgWebApp.openTelegramLink(tgShareUrl);
-          } else {
-            copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
-            showToast(t('toastCopied'));
-          }
+          copyTextToClipboardSilent(combinedText);
+          closeShareSheet();
+          showToast('Скопировано! Вставьте в WhatsApp, MAX или любой чат');
         });
         return;
       }
 
-      // 2) Fallback inside Telegram Mini App if navigator.share is unavailable
-      if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
-        try {
-          tgWebApp.openTelegramLink(tgShareUrl);
-          return;
-        } catch (e) {}
-      }
+      copyTextToClipboardSilent(combinedText);
+      closeShareSheet();
+      showToast('Скопировано! Вставьте в WhatsApp, MAX или любой чат');
+    }
 
-      // 3) Desktop / Sandbox Iframe Fallback: copy link + open Telegram Web/App share link
-      const copied = copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
-      if (copied) {
-        showToast(t('toastCopied'));
+    function triggerTelegramShareFromSheet() {
+      const { tgShareUrl, shareText, deepLink } = getSharePayload();
+      closeShareSheet();
+      if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+        tgWebApp.openTelegramLink(tgShareUrl);
+        return;
       }
-      try {
-        const a = document.createElement('a');
-        a.href = tgShareUrl;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      } catch (e) {}
+      copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
+      window.open(tgShareUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    function triggerCopyLinkFromSheet() {
+      const { shareText, deepLink } = getSharePayload();
+      copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
+      closeShareSheet();
+      showToast(t('toastCopied'));
     }
 
     function openAddStreamModal() {
