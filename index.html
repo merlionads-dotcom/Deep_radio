@@ -4688,26 +4688,30 @@
         : `🎧 Слушаю волну «${stationName}» на Cloud Deep Radio`;
       const tgShareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(deepLink) + '&text=' + encodeURIComponent(shareText);
 
-      // 1) Inside real Telegram Mini App: open native Telegram chat picker
-      if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
-        try {
-          tgWebApp.openTelegramLink(tgShareUrl);
-          return;
-        } catch (e) {}
-      }
-
-      // 2) Mobile / Desktop Browser with Web Share API
-      if (navigator.share) {
+      // 1) Primary: Native OS Share Sheet (WhatsApp, MAX, Telegram, Copy, etc.) — works both in Browser and Telegram WebView
+      if (typeof navigator.share === 'function') {
         navigator.share({
           title: 'Cloud Deep Radio',
           text: shareText,
           url: deepLink
         }).catch((err) => {
           if (err && err.name === 'AbortError') return;
-          copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
-          showToast(t('toastCopied'));
+          if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+            tgWebApp.openTelegramLink(tgShareUrl);
+          } else {
+            copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
+            showToast(t('toastCopied'));
+          }
         });
         return;
+      }
+
+      // 2) Fallback inside Telegram Mini App if navigator.share is unavailable
+      if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+        try {
+          tgWebApp.openTelegramLink(tgShareUrl);
+          return;
+        } catch (e) {}
       }
 
       // 3) Desktop / Sandbox Iframe Fallback: copy link + open Telegram Web/App share link
