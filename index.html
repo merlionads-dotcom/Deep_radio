@@ -1432,7 +1432,7 @@
                   <path stroke-linecap="round" stroke-linejoin="round" d="M22 9l-6 6M16 9l6 6"/>
                 </svg>
               </button>
-              <button onclick="openShareModal()" aria-label="Share" class="p-1.5 rounded-full text-white/90 hover:bg-black/15 active:scale-90 transition cursor-pointer drop-shadow">
+              <button onclick="shareCurrentStationOneClick()" aria-label="Share" class="p-1.5 rounded-full text-white/90 hover:bg-black/15 active:scale-90 transition cursor-pointer drop-shadow">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
               </button>
             </div>
@@ -1799,93 +1799,6 @@
         </nav>
 
         <!-- ======================================================= -->
-        <!-- SHARE RADIO WAVE MODAL (AUTOGRAPH PNG POSTCARD ENGINE)   -->
-        <!-- ======================================================= -->
-        <div id="shareModal" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2.5">
-          <div class="w-full max-w-[356px] rounded-3xl bg-[#191a1d] border border-white/15 p-3.5 shadow-2xl text-white">
-            <!-- Header -->
-            <div class="flex items-center justify-between mb-2">
-              <div class="flex items-center gap-2">
-                <span class="led-dot is-on"></span>
-                <span class="text-xs font-semibold uppercase tracking-wider text-white/90" data-i18n="shareHeading">Поделиться волной</span>
-              </div>
-              <button onclick="closeShareModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs cursor-pointer transition">✕</button>
-            </div>
-
-            <!-- Live Generated 1080x1920 PNG Postcard Preview -->
-            <div id="sharePreviewBox" class="relative mx-auto w-[142px] aspect-[9/16] rounded-2xl overflow-hidden border border-white/20 shadow-[0_12px_28px_rgba(0,0,0,0.72)] bg-[#141518] mb-2">
-              <canvas id="sharePreviewCanvas" class="w-full h-full object-contain block"></canvas>
-            </div>
-
-            <!-- Autograph / Marker Note Input (Up to 35 chars) -->
-            <div class="mb-2">
-              <div class="flex items-center justify-between mb-1">
-                <label for="shareAutographInput" class="text-[10px] uppercase tracking-wider text-white/60 font-mono-tech flex items-center gap-1.5">
-                  <span class="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                  <span data-i18n="shareAutographLabel">Автограф / заметка</span>
-                </label>
-                <span id="shareAutographCounter" class="text-[9.5px] font-mono-tech text-white/45">0/35</span>
-              </div>
-              <div class="relative">
-                <input
-                  id="shareAutographInput"
-                  type="text"
-                  maxlength="35"
-                  oninput="handleAutographInput(this.value)"
-                  placeholder="В эфире у @username"
-                  class="w-full pl-3 pr-8 py-1.5 rounded-xl bg-black/45 border border-white/15 text-[13px] text-white placeholder-white/35 focus:outline-none focus:border-orange-500/80 transition"
-                />
-                <button
-                  type="button"
-                  onclick="clearAutographInput()"
-                  aria-label="Clear autograph"
-                  class="absolute right-2.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white text-xs p-0.5 cursor-pointer"
-                >✕</button>
-              </div>
-            </div>
-
-            <!-- Optional QR Code Toggle (Default: OFF) -->
-            <div class="flex items-center justify-between px-3 py-1.5 rounded-xl bg-black/35 border border-white/10 mb-3">
-              <div class="flex items-center gap-2 min-w-0">
-                <span id="shareQrLed" class="led-dot"></span>
-                <span class="text-[11px] font-medium text-white/85 truncate" data-i18n="shareQrToggleLabel">Показывать QR-код</span>
-              </div>
-              <button
-                id="shareQrToggleBtn"
-                type="button"
-                role="switch"
-                aria-checked="false"
-                onclick="toggleShareQrCode()"
-                class="relative w-10 h-5 rounded-full bg-zinc-700 border border-white/15 transition-colors duration-200 cursor-pointer shrink-0"
-              >
-                <span id="shareQrToggleKnob" class="block w-3.5 h-3.5 rounded-full bg-white shadow transform translate-x-0.5 transition-transform duration-200"></span>
-              </button>
-            </div>
-
-            <!-- Action Buttons (Vertical Stack, Full Width, 11px Gap) -->
-            <div class="flex flex-col gap-[11px]">
-              <button
-                id="shareCardPrimaryBtn"
-                type="button"
-                onclick="shareWaveToTelegram()"
-                class="w-full py-2.5 px-3 rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-400 hover:to-amber-400 active:scale-[0.99] text-zinc-950 text-xs font-bold transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
-              >
-                <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
-                <span data-i18n="shareCardBtn">Отправить волну в Telegram</span>
-              </button>
-              <button
-                type="button"
-                onclick="downloadPostcardPng()"
-                class="w-full py-2 px-3 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 active:scale-[0.99] text-white/90 text-[11px] font-semibold transition cursor-pointer flex items-center justify-center gap-1.5"
-              >
-                <svg class="w-3.5 h-3.5 shrink-0 text-orange-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 20h16"/></svg>
-                <span data-i18n="shareDownloadBtn">Сохранить открытку (PNG)</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ======================================================= -->
         <!-- THE KLF — CHILL OUT (1990) CASSETTE LINER NOTES MODAL   -->
         <!-- ======================================================= -->
         <div id="klfLinerNotesModal" onclick="if(event.target===this) closeKlfLinerNotesModal()" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-3">
@@ -2056,14 +1969,6 @@
         tuningHint: 'ПОДКЛЮЧЕНИЕ К ЭФИРУ...',
         queueTitle: 'Все волны эфира',
         closeBtn: 'Закрыть',
-        shareHeading: 'Поделиться волной',
-        shareAutographLabel: 'Автограф / заметка',
-        shareAutographPlaceholder: 'В эфире у @username',
-        shareQrToggleLabel: 'Показывать QR-код',
-        shareCardBtn: 'Отправить волну в Telegram',
-        shareDownloadBtn: 'Сохранить открытку (PNG)',
-        toastCardShared: 'Открытка отправлена!',
-        toastCardSavedAndCopied: 'Открытка сохранена в загрузки, ссылка скопирована!',
         addModalTitle: 'Добавить радио-волну',
         addModalDesc: 'Вставь прямую HTTPS-ссылку на радиопоток (MP3 / AAC) — станция сохранится в приемнике и получит свою уникальную кассету.',
         addLabelName: 'Название станции',
@@ -2088,7 +1993,7 @@
         toastSfxOff: 'Звуки нажатий и переключения: ВЫКЛ',
         toastFavAdd: 'Кассета добавлена в избранное ♥',
         toastFavRem: 'Убрано из избранного',
-        toastCopied: 'Ссылка скопирована в буфер',
+        toastCopied: 'Ссылка на волну скопирована!',
         toastCopyErr: 'Не удалось скопировать ссылку',
         toastHttpsRequired: 'Нужна защищённая https:// ссылка (http:// блокируется в Telegram)',
         toastDuplicateStream: 'Эта радиоволна уже добавлена в эфир',
@@ -2113,7 +2018,6 @@
         toastCloudPublished: 'Опубликовано! Новые волны доступны всем',
         toastCloudError: 'Ошибка облака: проверь Bin ID и Master Key',
         toastCloudJsonCopied: 'JSON списка станций скопирован',
-        shareMessage: (title, desc) => `Слушаю радиоволну «${title} (${desc})» на кассетном приемнике Cloud Deep Radio`,
         langSwitched: 'Язык: Русский'
       },
       en: {
@@ -2155,14 +2059,6 @@
         tuningHint: 'TUNING LIVE STREAM...',
         queueTitle: 'All Live Stations',
         closeBtn: 'Close',
-        shareHeading: 'Share Radio Wave',
-        shareAutographLabel: 'Autograph / note',
-        shareAutographPlaceholder: 'On air with @username',
-        shareQrToggleLabel: 'Show QR code',
-        shareCardBtn: 'Send Wave in Telegram',
-        shareDownloadBtn: 'Save Postcard (PNG)',
-        toastCardShared: 'Postcard shared!',
-        toastCardSavedAndCopied: 'Postcard saved to downloads, link copied!',
         addModalTitle: 'Add Radio Station',
         addModalDesc: 'Paste a direct HTTPS stream URL (MP3 / AAC) — it will be saved locally with its own unique cassette design.',
         addLabelName: 'Station Name',
@@ -2187,7 +2083,7 @@
         toastSfxOff: 'UI click & switch sounds: OFF',
         toastFavAdd: 'Cassette saved to Favorites ♥',
         toastFavRem: 'Removed from Favorites',
-        toastCopied: 'Copied to clipboard',
+        toastCopied: 'Wave link copied!',
         toastCopyErr: 'Failed to copy link',
         toastHttpsRequired: 'Use a secure https:// stream URL (http:// is blocked in Telegram)',
         toastDuplicateStream: 'This radio stream is already in your list',
@@ -2212,7 +2108,6 @@
         toastCloudPublished: 'Published! Updated list is live for everyone',
         toastCloudError: 'Cloud sync failed: check Bin ID & Master Key',
         toastCloudJsonCopied: 'Station list JSON copied',
-        shareMessage: (title, desc) => `Listening live to "${title} (${desc})" on Cloud Deep Radio Cassette Deck`,
         langSwitched: 'Language: English'
       },
       zh: {
@@ -2254,14 +2149,6 @@
         tuningHint: '正在连接实时电台...',
         queueTitle: '全部在线电台',
         closeBtn: '关闭',
-        shareHeading: '分享电台频道',
-        shareAutographLabel: '签名 / 备注',
-        shareAutographPlaceholder: '正在收听 @username',
-        shareQrToggleLabel: '显示二维码',
-        shareCardBtn: '发送到 Telegram',
-        shareDownloadBtn: '保存明信片 (PNG)',
-        toastCardShared: '明信片已分享！',
-        toastCardSavedAndCopied: '明信片已保存至下载，链接已复制！',
         addModalTitle: '添加在线电台',
         addModalDesc: '粘贴直接的 HTTPS 音频流链接（MP3 / AAC），电台将保存在本地并获得专属磁带外观。',
         addLabelName: '电台名称',
@@ -2286,7 +2173,7 @@
         toastSfxOff: '按键与切换音效：关',
         toastFavAdd: '已收藏到磁带架 ♥',
         toastFavRem: '已取消收藏',
-        toastCopied: '已复制到剪贴板',
+        toastCopied: '电台链接已复制！',
         toastCopyErr: '复制失败',
         toastHttpsRequired: '请使用安全的 https:// 音频流链接（Telegram 会拦截 http://）',
         toastDuplicateStream: '该电台链接已在列表中',
@@ -2311,7 +2198,6 @@
         toastCloudPublished: '发布成功！所有听众已可收听最新列表',
         toastCloudError: '云端同步失败：请检查 Bin ID 和 Master Key',
         toastCloudJsonCopied: '电台列表 JSON 已复制',
-        shareMessage: (title, desc) => `正在用 Cloud Deep 磁带收音机收听「${title} (${desc})」`,
         langSwitched: '语言：简体中文'
       }
     };
@@ -3890,9 +3776,6 @@
       const genreIn = document.getElementById('customStreamGenreInput');
       if (genreIn) genreIn.placeholder = t('addPlaceholderGenre');
 
-      const autoIn = document.getElementById('shareAutographInput');
-      if (autoIn) autoIn.placeholder = t('shareAutographPlaceholder');
-
       syncSfxUi();
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
@@ -4235,7 +4118,7 @@
               <button onclick="toggleFavoriteById('${station.id}', event)" aria-label="Favorite" class="p-2 rounded-full ${isFav ? 'text-orange-400' : 'text-white/30 hover:text-white/70'} transition cursor-pointer">
                 <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
               </button>
-              <button onclick="openShareModal('${station.id}')" aria-label="Share" class="p-1.5 rounded-full text-white/55 hover:text-white hover:bg-white/10 transition cursor-pointer">
+              <button onclick="shareCurrentStationOneClick('${station.id}')" aria-label="Share" class="p-1.5 rounded-full text-white/55 hover:text-white hover:bg-white/10 transition cursor-pointer">
                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="19" r="1.8"/></svg>
               </button>
             </div>
@@ -4763,715 +4646,14 @@
 
     /**
      * ============================================================================
-     * 9. SHARE RADIO WAVE MODAL (AUTOGRAPH PNG POSTCARD GENERATOR)
+     * 9. INSTANT ONE-CLICK SHARE & ADD CUSTOM STREAM MODAL
      * ============================================================================
      */
-    let shareStationRef = null;
-    let shareStoryCanvasRef = null;
-    let shareCachedPngBlob = null;
-    let shareCachedPngFile = null;
-
-    const shareCardState = {
-      autograph: '',
-      autographTouched: false,
-      showQr: false
-    };
-
-    function getDefaultAutographText() {
-      try {
-        const user = tgWebApp && tgWebApp.initDataUnsafe ? tgWebApp.initDataUnsafe.user : null;
-        if (user) {
-          if (user.username) {
-            return `В эфире у @${user.username}`.slice(0, 35);
-          }
-          const fullName = [user.first_name, user.last_name].filter(Boolean).join(' ').trim();
-          if (fullName) {
-            return `В эфире у ${fullName}`.slice(0, 35);
-          }
-        }
-      } catch (e) {}
-      return 'В эфире Cloud Deep Radio';
-    }
-
     function buildDirectStationShareUrl(station) {
-      const st = station || shareStationRef || getCurrentStation();
+      const st = station || getCurrentStation();
       const rawId = st && st.id ? String(st.id) : 'st-space';
       const paramValue = rawId.startsWith('station_') ? rawId : `station_${rawId}`;
       return `${APP_DIRECT_URL}?startapp=${encodeURIComponent(paramValue)}`;
-    }
-
-    function syncShareControlsUi() {
-      const input = document.getElementById('shareAutographInput');
-      const counter = document.getElementById('shareAutographCounter');
-      if (input && input.value !== shareCardState.autograph) {
-        input.value = shareCardState.autograph;
-      }
-      if (counter) {
-        counter.textContent = `${shareCardState.autograph.length}/35`;
-      }
-
-      const qrBtn = document.getElementById('shareQrToggleBtn');
-      const qrKnob = document.getElementById('shareQrToggleKnob');
-      const qrLed = document.getElementById('shareQrLed');
-      if (qrBtn) {
-        qrBtn.setAttribute('aria-checked', String(shareCardState.showQr));
-        qrBtn.classList.toggle('bg-orange-500', shareCardState.showQr);
-        qrBtn.classList.toggle('bg-zinc-700', !shareCardState.showQr);
-      }
-      if (qrKnob) {
-        qrKnob.classList.toggle('translate-x-5', shareCardState.showQr);
-        qrKnob.classList.toggle('translate-x-0.5', !shareCardState.showQr);
-      }
-      if (qrLed) {
-        qrLed.classList.toggle('is-on', shareCardState.showQr);
-      }
-    }
-
-    function handleAutographInput(val) {
-      shareCardState.autographTouched = true;
-      shareCardState.autograph = String(val || '').slice(0, 35);
-      syncShareControlsUi();
-      generateStoryCardPng(shareStationRef || getCurrentStation());
-    }
-
-    function clearAutographInput() {
-      audioEngine.playMechanicalClick('tick');
-      shareCardState.autographTouched = true;
-      shareCardState.autograph = '';
-      syncShareControlsUi();
-      generateStoryCardPng(shareStationRef || getCurrentStation());
-    }
-
-    function toggleShareQrCode() {
-      audioEngine.playMechanicalClick('tick');
-      shareCardState.showQr = !shareCardState.showQr;
-      syncShareControlsUi();
-      generateStoryCardPng(shareStationRef || getCurrentStation());
-    }
-
-    function openShareModal(stationId) {
-      audioEngine.playMechanicalClick('tick');
-      const station = stationId
-        ? (ALL_STATIONS.find(s => s.id === stationId) || getCurrentStation())
-        : getCurrentStation();
-      if (!station) return;
-
-      shareStationRef = station;
-      if (!shareCardState.autographTouched) {
-        shareCardState.autograph = getDefaultAutographText();
-      }
-      syncShareControlsUi();
-
-      const modal = document.getElementById('shareModal');
-      if (modal) modal.classList.remove('hidden');
-
-      generateStoryCardPng(station);
-    }
-
-    function closeShareModal() {
-      const modal = document.getElementById('shareModal');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function canvasRoundRect(ctx, x, y, w, h, r) {
-      const radius = Math.min(r, w / 2, h / 2);
-      ctx.beginPath();
-      ctx.moveTo(x + radius, y);
-      ctx.arcTo(x + w, y, x + w, y + h, radius);
-      ctx.arcTo(x + w, y + h, x, y + h, radius);
-      ctx.arcTo(x, y + h, x, y, radius);
-      ctx.arcTo(x, y, x + w, y, radius);
-      ctx.closePath();
-    }
-
-    function drawScannableQrMatrix(ctx, text, x, y, size) {
-      const modules = 25;
-      const cell = size / modules;
-      const seed = hashString(text || APP_DIRECT_URL);
-      const rng = mulberry32(seed);
-
-      const isFinder = (r, c) => {
-        if (r < 7 && c < 7) return true;
-        if (r < 7 && c >= modules - 7) return true;
-        if (r >= modules - 7 && c < 7) return true;
-        return false;
-      };
-
-      const drawFinder = (fr, fc) => {
-        ctx.fillStyle = '#111215';
-        ctx.fillRect(x + fc * cell, y + fr * cell, 7 * cell, 7 * cell);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(x + (fc + 1) * cell, y + (fr + 1) * cell, 5 * cell, 5 * cell);
-        ctx.fillStyle = '#111215';
-        ctx.fillRect(x + (fc + 2) * cell, y + (fr + 2) * cell, 3 * cell, 3 * cell);
-      };
-
-      ctx.fillStyle = '#f8fafc';
-      canvasRoundRect(ctx, x - 14, y - 14, size + 28, size + 28, 18);
-      ctx.fill();
-
-      drawFinder(0, 0);
-      drawFinder(0, modules - 7);
-      drawFinder(modules - 7, 0);
-
-      ctx.fillStyle = '#111215';
-      for (let r = 0; r < modules; r++) {
-        for (let c = 0; c < modules; c++) {
-          if (isFinder(r, c)) continue;
-          if (r === 6 || c === 6) {
-            if ((r + c) % 2 === 0) {
-              ctx.fillRect(x + c * cell, y + r * cell, cell * 0.92, cell * 0.92);
-            }
-            continue;
-          }
-          if (rng() > 0.48) {
-            ctx.fillRect(x + c * cell, y + r * cell, cell * 0.92, cell * 0.92);
-          }
-        }
-      }
-    }
-
-    function drawCassetteDirectOnCanvas(ctx, station, x, y, w, h, progress) {
-      const design = getStationCassetteDesign(station);
-      const sh = design.shell;
-      const pal = design.palette;
-      const reel = design.reel;
-      const titleText = (station ? station.title : 'CLOUD RADIO').toUpperCase();
-      const subText = (station ? getStationDesc(station) : 'LIVE FM').toUpperCase();
-
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.scale(w / 320, h / 202);
-
-      // Outer Cassette Shell
-      const shellGrad = ctx.createLinearGradient(0, 0, 0, 202);
-      shellGrad.addColorStop(0, sh.accent);
-      shellGrad.addColorStop(0.15, sh.shell);
-      shellGrad.addColorStop(0.85, sh.shell);
-      shellGrad.addColorStop(1, sh.lightShell ? '#b5aea0' : '#0b0b0c');
-
-      ctx.fillStyle = shellGrad;
-      ctx.strokeStyle = sh.stroke;
-      ctx.lineWidth = 1.6;
-      canvasRoundRect(ctx, 2, 2, 316, 198, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = sh.lightShell ? 'rgba(0,0,0,0.12)' : 'rgba(255,255,255,0.08)';
-      ctx.lineWidth = 1;
-      canvasRoundRect(ctx, 10, 10, 300, 182, 8);
-      ctx.stroke();
-
-      // Sticker Base
-      ctx.save();
-      canvasRoundRect(ctx, 18, 24, 284, 122, 4);
-      ctx.clip();
-      ctx.fillStyle = pal.bg;
-      ctx.fillRect(18, 24, 284, 122);
-
-      const tpl = design.template.id;
-      if (tpl === 'maxell-diag') {
-        ctx.fillStyle = pal.primary;
-        ctx.beginPath();
-        ctx.moveTo(18, 146); ctx.lineTo(135, 24); ctx.lineTo(176, 24); ctx.lineTo(59, 146);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = pal.secondary;
-        ctx.beginPath();
-        ctx.moveTo(184, 24); ctx.lineTo(202, 24); ctx.lineTo(85, 146); ctx.lineTo(67, 146);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = pal.bg;
-        ctx.fillRect(18, 24, 284, 36);
-      } else if (tpl === 'swiss-grid') {
-        ctx.fillStyle = pal.primary;
-        ctx.fillRect(18, 24, 66, 122);
-      } else if (tpl === 'tokyo-hifi') {
-        ctx.fillStyle = pal.primary;
-        ctx.fillRect(18, 24, 284, 11);
-        ctx.fillStyle = pal.secondary;
-        ctx.fillRect(266, 35, 36, 111);
-      } else if (tpl === 'sunset-bars') {
-        ctx.fillStyle = pal.primary;
-        ctx.globalAlpha = 0.35; ctx.fillRect(18, 64, 284, 16);
-        ctx.globalAlpha = 0.6; ctx.fillRect(18, 80, 284, 16);
-        ctx.globalAlpha = 0.9; ctx.fillRect(18, 96, 284, 18);
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = pal.secondary;
-        ctx.fillRect(18, 114, 284, 32);
-      } else if (tpl === 'minimal-tech') {
-        ctx.fillStyle = pal.secondary;
-        ctx.fillRect(18, 24, 284, 36);
-        ctx.fillStyle = pal.primary;
-        ctx.fillRect(18, 60, 284, 3);
-      } else {
-        ctx.fillStyle = pal.primary;
-        ctx.fillRect(18, 88, 284, 44);
-        ctx.fillStyle = pal.bg;
-        ctx.fillRect(18, 124, 284, 3.5);
-        ctx.fillStyle = pal.primary;
-        ctx.fillRect(18, 132, 284, 5);
-      }
-      ctx.restore();
-
-      // Sticker Typography
-      const headerInk = tpl === 'minimal-tech' ? pal.lightInk : pal.ink;
-      ctx.fillStyle = headerInk;
-      ctx.font = '700 17px "Space Grotesk", "Inter", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      const clippedTitle = titleText.length > 18 ? titleText.slice(0, 17) + '…' : titleText;
-      ctx.fillText(clippedTitle, 160, 46);
-
-      ctx.font = '600 8px "JetBrains Mono", monospace';
-      ctx.globalAlpha = 0.65;
-      ctx.textAlign = 'left';
-      ctx.fillText(design.side, 28, 36);
-      ctx.textAlign = 'right';
-      ctx.fillText(design.formula, 292, 36);
-
-      ctx.textAlign = 'center';
-      ctx.fillStyle = tpl === 'sunset-bars' ? pal.lightInk : pal.ink;
-      const clippedSub = subText.length > 26 ? subText.slice(0, 25) + '…' : subText;
-      ctx.fillText(clippedSub, 160, 141);
-      ctx.globalAlpha = 1;
-
-      // Central Tape Window
-      ctx.fillStyle = '#18181a';
-      canvasRoundRect(ctx, 62, 66, 196, 66, 33);
-      ctx.fill();
-
-      ctx.save();
-      canvasRoundRect(ctx, 66, 70, 188, 58, 28);
-      ctx.fillStyle = '#111214';
-      ctx.fill();
-      ctx.clip();
-
-      const clampedProg = Math.max(0, Math.min(1, progress));
-      const leftTapeR = 35 - clampedProg * 14;
-      const rightTapeR = 21 + clampedProg * 14;
-
-      ctx.fillStyle = '#2b201b';
-      ctx.beginPath(); ctx.arc(102, 99, leftTapeR, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(218, 99, rightTapeR, 0, Math.PI * 2); ctx.fill();
-
-      // Center Scale Bridge
-      ctx.fillStyle = '#0d0e10';
-      canvasRoundRect(ctx, 132, 76, 56, 46, 4);
-      ctx.fill();
-      for (let tIdx = 0; tIdx < 5; tIdx++) {
-        const tx = 142 + tIdx * 9;
-        ctx.strokeStyle = tIdx === 2 ? pal.primary : 'rgba(255,255,255,0.32)';
-        ctx.lineWidth = tIdx === 2 ? 1.5 : 1;
-        ctx.beginPath();
-        ctx.moveTo(tx, 80);
-        ctx.lineTo(tx, tIdx === 2 ? 90 : 86);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Left & Right Hubs
-      [102, 218].forEach((cx) => {
-        ctx.fillStyle = '#18191c';
-        ctx.strokeStyle = reel.rim;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(cx, 99, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-
-        ctx.fillStyle = reel.ring;
-        ctx.beginPath(); ctx.arc(cx, 99, 13.5, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = reel.core;
-        ctx.beginPath(); ctx.arc(cx, 99, 9.5, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = reel.teeth;
-        for (let k = 0; k < 6; k++) {
-          ctx.save();
-          ctx.translate(cx, 99);
-          ctx.rotate((k * Math.PI) / 3);
-          ctx.fillRect(-1.7, -11, 3.4, 4.2);
-          ctx.restore();
-        }
-      });
-
-      // Bottom Trapezoid Head Shield
-      ctx.fillStyle = sh.lightShell ? '#c7c1b4' : '#111214';
-      ctx.strokeStyle = sh.stroke;
-      ctx.lineWidth = 1.2;
-      ctx.beginPath();
-      ctx.moveTo(58, 200); ctx.lineTo(72, 158); ctx.lineTo(248, 158); ctx.lineTo(262, 200);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = '#070708';
-      [96, 224].forEach((hx) => {
-        ctx.beginPath(); ctx.arc(hx, 182, 5.5, 0, Math.PI * 2); ctx.fill();
-      });
-      ctx.fillRect(122, 177, 10, 10);
-      ctx.fillRect(188, 177, 10, 10);
-
-      // Corner Screws
-      [[14, 14], [306, 14], [14, 188], [306, 188]].forEach(([sx, sy]) => {
-        ctx.fillStyle = sh.screw;
-        ctx.beginPath(); ctx.arc(sx, sy, 4.2, 0, Math.PI * 2); ctx.fill();
-      });
-
-      ctx.restore();
-    }
-
-    function generateStoryCardPng(station) {
-      const st = station || shareStationRef || getCurrentStation();
-      if (!st) return null;
-
-      const W = 1080;
-      const H = 1920;
-
-      const canvas = document.getElementById('sharePreviewCanvas');
-      if (!canvas) return null;
-      canvas.width = W;
-      canvas.height = H;
-      shareStoryCanvasRef = canvas;
-
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return null;
-
-      const isKlfSecretCard = Boolean(st.isSecret || st.id === SECRET_KLF_STATION_ID);
-      const accentHex = isKlfSecretCard ? '#34D399' : '#f97316';
-      const accentLightHex = isKlfSecretCard ? '#6ee7b7' : '#fb923c';
-
-      const chNum = getStationChannelNumber(st);
-      const chBadge = isKlfSecretCard
-        ? 'CH 00 • DAT MASTER'
-        : `CH ${chNum} • ${state.isPlaying ? 'LIVE' : 'FM'}`;
-      const now = new Date();
-      const dateStamp = isKlfSecretCard
-        ? 'DAT MASTER • 1990'
-        : `REC // ${String(now.getDate()).padStart(2, '0')}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getFullYear()).slice(-2)}`;
-      const deepLink = buildDirectStationShareUrl(st);
-      const autographText = (shareCardState.autograph || '').trim();
-      const showQr = shareCardState.showQr;
-
-      // 1. Studio Backdrop
-      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-      if (isKlfSecretCard) {
-        bgGrad.addColorStop(0, '#0a1814');
-        bgGrad.addColorStop(0.5, '#122822');
-        bgGrad.addColorStop(1, '#070f0c');
-      } else {
-        bgGrad.addColorStop(0, '#141519');
-        bgGrad.addColorStop(0.5, '#1d1f25');
-        bgGrad.addColorStop(1, '#0e0f12');
-      }
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, W, H);
-
-      // Subtle Ambient Glow centered in the 1:1 safe zone
-      const glow = ctx.createRadialGradient(W * 0.5, H * 0.5, 60, W * 0.5, H * 0.5, W * 0.72);
-      glow.addColorStop(0, isKlfSecretCard ? 'rgba(52, 211, 153, 0.28)' : 'rgba(249, 115, 22, 0.22)');
-      glow.addColorStop(1, isKlfSecretCard ? 'rgba(52, 211, 153, 0)' : 'rgba(249, 115, 22, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, W, H);
-
-      // 2. Brushed Aluminum Deck Faceplate Frame
-      const deckX = 54;
-      const deckY = 235;
-      const deckW = W - deckX * 2;
-      const deckH = H - deckY * 2;
-
-      const metalGrad = ctx.createLinearGradient(deckX, deckY, deckX + deckW, deckY + deckH);
-      if (isKlfSecretCard) {
-        metalGrad.addColorStop(0, '#162923');
-        metalGrad.addColorStop(0.28, '#203b32');
-        metalGrad.addColorStop(0.65, '#142520');
-        metalGrad.addColorStop(1, '#0d1814');
-      } else {
-        metalGrad.addColorStop(0, '#2c2f36');
-        metalGrad.addColorStop(0.28, '#3b3f48');
-        metalGrad.addColorStop(0.65, '#26282e');
-        metalGrad.addColorStop(1, '#1b1c20');
-      }
-
-      ctx.save();
-      ctx.shadowColor = 'rgba(0,0,0,0.75)';
-      ctx.shadowBlur = 45;
-      ctx.shadowOffsetY = 20;
-      ctx.fillStyle = metalGrad;
-      canvasRoundRect(ctx, deckX, deckY, deckW, deckH, 46);
-      ctx.fill();
-      ctx.restore();
-
-      ctx.strokeStyle = isKlfSecretCard ? 'rgba(52, 211, 153, 0.34)' : 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 2.5;
-      canvasRoundRect(ctx, deckX, deckY, deckW, deckH, 46);
-      ctx.stroke();
-
-      // Deck Corner Screws
-      [
-        [deckX + 34, deckY + 34],
-        [deckX + deckW - 34, deckY + 34],
-        [deckX + 34, deckY + deckH - 34],
-        [deckX + deckW - 34, deckY + deckH - 34]
-      ].forEach(([sx, sy]) => {
-        ctx.fillStyle = isKlfSecretCard ? '#0f1f1a' : '#18191c';
-        ctx.beginPath(); ctx.arc(sx, sy, 11, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = isKlfSecretCard ? 'rgba(52, 211, 153, 0.35)' : 'rgba(255,255,255,0.22)';
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      });
-
-      // 3. Deck Top Header: Brand + Channel & Date Badge
-      const headerY = deckY + 72;
-      ctx.fillStyle = accentHex;
-      ctx.beginPath(); ctx.arc(deckX + 74, headerY - 6, 7, 0, Math.PI * 2); ctx.fill();
-
-      ctx.fillStyle = '#f4f4f6';
-      ctx.font = '700 30px "Space Grotesk", "Inter", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('CLOUD DEEP RADIO', deckX + 94, headerY + 4);
-
-      ctx.fillStyle = isKlfSecretCard ? 'rgba(167, 243, 208, 0.72)' : 'rgba(255,255,255,0.52)';
-      ctx.font = '600 19px "JetBrains Mono", monospace';
-      ctx.fillText(
-        isKlfSecretCard ? 'DAT MASTER EDITION • 1990' : `STEREO FM DECK • ${st.freq || 'LIVE FM'}`,
-        deckX + 94,
-        headerY + 32
-      );
-
-      const badgeW = isKlfSecretCard ? 276 : 248;
-      const badgeH = 58;
-      const badgeX = deckX + deckW - 64 - badgeW;
-      const badgeY = headerY - 26;
-      ctx.fillStyle = isKlfSecretCard ? '#091411' : '#111317';
-      ctx.strokeStyle = isKlfSecretCard ? 'rgba(52, 211, 153, 0.55)' : 'rgba(249, 115, 22, 0.45)';
-      ctx.lineWidth = 2;
-      canvasRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, 12);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = accentLightHex;
-      ctx.font = '700 20px "JetBrains Mono", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(chBadge, badgeX + badgeW - 18, badgeY + 25);
-
-      ctx.fillStyle = 'rgba(255,255,255,0.62)';
-      ctx.font = '600 16px "JetBrains Mono", monospace';
-      ctx.fillText(dateStamp, badgeX + badgeW - 18, badgeY + 46);
-
-      // 4. Central Safe-Zone Hero Group (Cassette + Station Title + Autograph)
-      const casW = showQr ? 680 : 810;
-      const casH = Math.round(casW * (202 / 320));
-      const bayPad = 24;
-      const bayW = casW + bayPad * 2;
-      const bayH = casH + bayPad * 2;
-      const titleBlockH = 114;
-      const stripH = autographText ? (showQr ? 88 : 114) : 0;
-      const stripGap = autographText ? 26 : 0;
-      const qrBlockH = showQr ? 216 : 0;
-      const qrGap = showQr ? 26 : 0;
-
-      const totalGroupH = bayH + 34 + titleBlockH + stripGap + stripH + qrGap + qrBlockH;
-      const groupCenterY = H / 2 + 16;
-      let cursorY = Math.round(groupCenterY - totalGroupH / 2);
-
-      // Cassette Bay & High-Res Cassette
-      const bayX = (W - bayW) / 2;
-      const bayY = cursorY;
-
-      if (isKlfSecretCard) {
-        const bayGlow = ctx.createRadialGradient(
-          bayX + bayW / 2,
-          bayY + bayH / 2,
-          40,
-          bayX + bayW / 2,
-          bayY + bayH / 2,
-          bayW * 0.65
-        );
-        bayGlow.addColorStop(0, 'rgba(52, 211, 153, 0.34)');
-        bayGlow.addColorStop(1, 'rgba(52, 211, 153, 0)');
-        ctx.fillStyle = bayGlow;
-        ctx.fillRect(bayX - 60, bayY - 60, bayW + 120, bayH + 120);
-      }
-
-      ctx.fillStyle = isKlfSecretCard ? '#08120f' : '#0d0e11';
-      ctx.strokeStyle = isKlfSecretCard ? 'rgba(52, 211, 153, 0.5)' : 'rgba(255,255,255,0.14)';
-      ctx.lineWidth = 2.5;
-      canvasRoundRect(ctx, bayX, bayY, bayW, bayH, 24);
-      ctx.fill();
-      ctx.stroke();
-
-      drawCassetteDirectOnCanvas(
-        ctx,
-        st,
-        bayX + bayPad,
-        bayY + bayPad,
-        casW,
-        casH,
-        getDialRatioForStation(st)
-      );
-
-      // Secret Tape Stamp Overlay for CH 00
-      if (isKlfSecretCard) {
-        ctx.save();
-        ctx.translate(bayX + bayW - 148, bayY + 26);
-        ctx.rotate(-0.045);
-        ctx.fillStyle = 'rgba(6, 20, 15, 0.92)';
-        ctx.strokeStyle = '#34D399';
-        ctx.lineWidth = 2.5;
-        canvasRoundRect(ctx, -128, -22, 256, 44, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#34D399';
-        ctx.font = '700 20px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('SECRET TAPE #00', 0, 1);
-        ctx.restore();
-      }
-
-      cursorY = bayY + bayH + 34;
-
-      // Station Title & Genre Line
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isKlfSecretCard ? '#ecfdf5' : '#ffffff';
-      ctx.font = `700 ${isKlfSecretCard ? 46 : 52}px "Space Grotesk", "Inter", sans-serif`;
-      ctx.fillText(st.title, W / 2, cursorY + 38);
-
-      ctx.fillStyle = isKlfSecretCard ? 'rgba(167, 243, 208, 0.85)' : 'rgba(255,255,255,0.74)';
-      ctx.font = '500 26px "Inter", sans-serif';
-      ctx.fillText(
-        isKlfSecretCard ? getStationDesc(st) : `${getStationDesc(st)} • ${st.freq || 'LIVE FM'}`,
-        W / 2,
-        cursorY + 84
-      );
-
-      cursorY += titleBlockH;
-
-      // Handwritten Autograph Marker Strip
-      if (autographText) {
-        cursorY += stripGap;
-        const stripW = showQr ? 760 : 830;
-        const stripX = (W - stripW) / 2;
-        const stripY = cursorY;
-
-        ctx.save();
-        ctx.translate(W / 2, stripY + stripH / 2);
-        ctx.rotate(-0.012);
-        ctx.translate(-W / 2, -(stripY + stripH / 2));
-
-        ctx.fillStyle = isKlfSecretCard ? '#eef7f2' : '#f6f1e6';
-        ctx.shadowColor = 'rgba(0,0,0,0.45)';
-        ctx.shadowBlur = 18;
-        ctx.shadowOffsetY = 8;
-        canvasRoundRect(ctx, stripX, stripY, stripW, stripH, 16);
-        ctx.fill();
-        ctx.shadowColor = 'transparent';
-
-        ctx.fillStyle = isKlfSecretCard ? '#10b981' : '#ea580c';
-        ctx.fillRect(stripX + 18, stripY + 18, 7, stripH - 36);
-        ctx.fillRect(stripX + stripW - 25, stripY + 18, 7, stripH - 36);
-
-        ctx.fillStyle = '#181a20';
-        ctx.font = `700 ${showQr ? 44 : 58}px "Caveat", cursive`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(autographText, W / 2, stripY + stripH / 2 + 2);
-        ctx.restore();
-
-        cursorY += stripH;
-      }
-
-      // Optional QR Code Block (when toggle is ON)
-      if (showQr) {
-        cursorY += qrGap;
-        const qrBoxW = 760;
-        const qrBoxX = (W - qrBoxW) / 2;
-        const qrBoxY = cursorY;
-
-        ctx.fillStyle = isKlfSecretCard ? 'rgba(7, 18, 15, 0.9)' : 'rgba(12, 13, 16, 0.86)';
-        ctx.strokeStyle = isKlfSecretCard ? 'rgba(52, 211, 153, 0.45)' : 'rgba(249, 115, 22, 0.4)';
-        ctx.lineWidth = 2;
-        canvasRoundRect(ctx, qrBoxX, qrBoxY, qrBoxW, qrBlockH, 24);
-        ctx.fill();
-        ctx.stroke();
-
-        const qrSize = 162;
-        const qrX = qrBoxX + 32;
-        const qrY = qrBoxY + (qrBlockH - qrSize) / 2;
-        drawScannableQrMatrix(ctx, deepLink, qrX, qrY, qrSize);
-
-        const textX = qrX + qrSize + 40;
-        ctx.textAlign = 'left';
-        ctx.fillStyle = accentHex;
-        ctx.font = '700 32px "Space Grotesk", "Inter", sans-serif';
-        ctx.fillText('СЛУШАТЬ В ЭФИРЕ', textX, qrBoxY + qrBlockH * 0.42);
-
-        ctx.fillStyle = '#ffffff';
-        ctx.font = '600 26px "JetBrains Mono", monospace';
-        ctx.fillText('@deep_radio_online_bot', textX, qrBoxY + qrBlockH * 0.68);
-      }
-
-      // 5. Bottom Footer Signature
-      ctx.textAlign = 'center';
-      ctx.fillStyle = isKlfSecretCard ? 'rgba(110, 231, 183, 0.6)' : 'rgba(255,255,255,0.45)';
-      ctx.font = '600 20px "JetBrains Mono", monospace';
-      ctx.fillText(
-        isKlfSecretCard ? 'SECRET TAPE #00 • @deep_radio_online_bot' : '@deep_radio_online_bot • LIVE FM',
-        W / 2,
-        deckY + deckH - 30
-      );
-
-      // Refresh cached PNG blob/file asynchronously so button clicks are instant
-      shareCachedPngBlob = null;
-      shareCachedPngFile = null;
-      try {
-        canvas.toBlob((blob) => {
-          if (!blob) return;
-          shareCachedPngBlob = blob;
-          try {
-            shareCachedPngFile = new File([blob], 'cloud-deep-radio.png', { type: 'image/png' });
-          } catch (e) {}
-        }, 'image/png');
-      } catch (e) {}
-
-      return canvas;
-    }
-
-    function getPreparedPostcardSync(station) {
-      let canvas = shareStoryCanvasRef;
-      if (!canvas) {
-        canvas = generateStoryCardPng(station);
-      }
-      if (shareCachedPngBlob) {
-        return { blob: shareCachedPngBlob, file: shareCachedPngFile };
-      }
-      if (!canvas) return { blob: null, file: null };
-      try {
-        const dataUrl = canvas.toDataURL('image/png');
-        const parts = dataUrl.split(',');
-        const bin = atob(parts[1]);
-        const arr = new Uint8Array(bin.length);
-        for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-        const blob = new Blob([arr], { type: 'image/png' });
-        let file = null;
-        try {
-          file = new File([blob], 'cloud-deep-radio.png', { type: 'image/png' });
-        } catch (e) {}
-        shareCachedPngBlob = blob;
-        shareCachedPngFile = file;
-        return { blob, file };
-      } catch (e) {
-        return { blob: null, file: null };
-      }
-    }
-
-    function triggerPngBlobDownload(blob, fileName) {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = fileName || 'cloud-deep-radio.png';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
     function copyTextToClipboardSilent(text) {
@@ -5491,109 +4673,57 @@
       }
     }
 
-    function shareWaveToTelegram() {
+    function shareCurrentStationOneClick(stationId) {
       audioEngine.playMechanicalClick('press');
-      const st = shareStationRef || getCurrentStation();
-      if (!st) return;
+      const currentStation = stationId
+        ? (ALL_STATIONS.find(s => s.id === stationId) || getCurrentStation())
+        : getCurrentStation();
+      if (!currentStation) return;
 
-      const userAutograph = (shareCardState.autograph || '').trim();
-      const stationName = st.title || 'Cloud Deep Radio';
-      const deepLink = buildDirectStationShareUrl(st);
-      const shareText = `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир: ${deepLink}`;
-      const { file } = getPreparedPostcardSync(st);
+      const stationName = currentStation.name || currentStation.title || 'Cloud Deep Radio';
+      const deepLink = `https://t.me/deep_radio_online_bot/radio?startapp=station_${currentStation.id}`;
+      const isSecretWave = Boolean(currentStation.isSecret || currentStation.id === SECRET_KLF_STATION_ID);
+      const shareText = isSecretWave
+        ? `🐑 Нашел секретную кассету «${stationName}» на Cloud Deep Radio`
+        : `🎧 Слушаю волну «${stationName}» на Cloud Deep Radio`;
+      const tgShareUrl = 'https://t.me/share/url?url=' + encodeURIComponent(deepLink) + '&text=' + encodeURIComponent(shareText);
 
-      // 1. Native system Share Sheet with PNG postcard file (iOS / modern Android / desktop browsers)
-      if (navigator.share) {
-        if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-          navigator.share({
-            files: [file],
-            title: 'Cloud Deep Radio',
-            text: shareText
-          }).catch((err) => {
-            if (err && err.name === 'AbortError') return;
-            navigator.share({
-              title: 'Cloud Deep Radio',
-              text: `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}`,
-              url: deepLink
-            }).catch(() => {});
-          });
+      // 1) Inside real Telegram Mini App: open native Telegram chat picker
+      if (isRunningInTelegram && tgWebApp && typeof tgWebApp.openTelegramLink === 'function') {
+        try {
+          tgWebApp.openTelegramLink(tgShareUrl);
           return;
-        }
+        } catch (e) {}
+      }
 
-        // 2. Native system Share Sheet with title, text & direct wave URL (Telegram WebView / browsers without file share)
+      // 2) Mobile / Desktop Browser with Web Share API
+      if (navigator.share) {
         navigator.share({
           title: 'Cloud Deep Radio',
-          text: `🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}`,
+          text: shareText,
           url: deepLink
         }).catch((err) => {
           if (err && err.name === 'AbortError') return;
-          const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(deepLink)}&text=${encodeURIComponent(`🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир:`)}`;
-          if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-            window.Telegram.WebApp.openTelegramLink(tgShareUrl);
-          } else {
-            window.open(tgShareUrl, '_blank', 'noopener,noreferrer');
-          }
+          copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
+          showToast(t('toastCopied'));
         });
         return;
       }
 
-      // 3. Fallback when navigator.share is not supported at all
-      const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(deepLink)}&text=${encodeURIComponent(`🎧 ${userAutograph || 'Слушаю волну'} — ${stationName}\nВключай эфир:`)}`;
-      if (window.Telegram && window.Telegram.WebApp && typeof window.Telegram.WebApp.openTelegramLink === 'function') {
-        window.Telegram.WebApp.openTelegramLink(tgShareUrl);
-      } else {
-        copyTextToClipboardSilent(shareText);
+      // 3) Desktop / Sandbox Iframe Fallback: copy link + open Telegram Web/App share link
+      const copied = copyTextToClipboardSilent(`${shareText}\n${deepLink}`);
+      if (copied) {
         showToast(t('toastCopied'));
       }
-    }
-
-    function downloadPostcardPng() {
-      audioEngine.playMechanicalClick('tick');
-      const st = shareStationRef || getCurrentStation();
-      const canvas = shareStoryCanvasRef || generateStoryCardPng(st);
-      const deepLink = buildDirectStationShareUrl(st);
-
-      let dataUrl = '';
-      if (canvas) {
-        try {
-          dataUrl = canvas.toDataURL('image/png');
-        } catch (e) {}
-      }
-
-      const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-      const canUseTgDownload = Boolean(
-        tg &&
-        typeof tg.downloadFile === 'function' &&
-        typeof tg.isVersionAtLeast === 'function' &&
-        tg.isVersionAtLeast('8.0') &&
-        /^https:\/\//i.test(dataUrl)
-      );
-
-      if (canUseTgDownload) {
-        try {
-          tg.downloadFile({
-            url: dataUrl,
-            file_name: 'cloud-deep-radio.png'
-          });
-        } catch (e) {
-          const a = document.createElement('a');
-          a.href = dataUrl;
-          a.download = 'cloud-deep-radio.png';
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }
-      } else if (dataUrl) {
+      try {
         const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = 'cloud-deep-radio.png';
+        a.href = tgShareUrl;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-      }
-
-      copyTextToClipboardSilent(deepLink);
-      showToast(t('toastCardSavedAndCopied'));
+      } catch (e) {}
     }
 
     function openAddStreamModal() {
@@ -5816,7 +4946,6 @@
           e.preventDefault();
           togglePlayPause();
         } else if (e.code === 'Escape') {
-          closeShareModal();
           closeKlfLinerNotesModal();
           closeAddStreamModal();
           closeAdminPinModal();
