@@ -1603,18 +1603,20 @@
 
               <!-- Designer Stepped Detent Channel Selector -->
               <div class="mb-2 select-none">
-                <div id="tunerScale" class="relative h-6 mb-0.5 text-[10px] font-mono-tech text-white/75 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"></div>
+                <div id="tunerControlsBlock">
+                  <div id="tunerScale" class="relative h-6 mb-0.5 text-[10px] font-mono-tech text-white/75 drop-shadow-[0_1px_1px_rgba(0,0,0,0.5)]"></div>
 
-                <div id="tunerTrack" class="station-detent-rail touch-none" role="slider" aria-label="Channel Selector">
-                  <div class="station-detent-slot">
-                    <div id="tunerProgressGlow" class="h-full rounded-full bg-gradient-to-r from-orange-600/45 to-orange-500/85 transition-all duration-200" style="width: 0%;"></div>
-                  </div>
-                  <div id="tunerDetentPips" class="absolute inset-x-[12px] inset-y-0 pointer-events-none"></div>
-                  <div class="absolute inset-x-[12px] inset-y-0 pointer-events-none">
-                    <div id="tunerNeedle" class="station-knob" style="left: 0%;">
-                      <svg class="station-knob-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
-                        <path d="M2.5 1.6L10.4 6L2.5 10.4V1.6Z"/>
-                      </svg>
+                  <div id="tunerTrack" class="station-detent-rail touch-none" role="slider" aria-label="Channel Selector">
+                    <div class="station-detent-slot">
+                      <div id="tunerProgressGlow" class="h-full rounded-full bg-gradient-to-r from-orange-600/45 to-orange-500/85 transition-all duration-200" style="width: 0%;"></div>
+                    </div>
+                    <div id="tunerDetentPips" class="absolute inset-x-[12px] inset-y-0 pointer-events-none"></div>
+                    <div class="absolute inset-x-[12px] inset-y-0 pointer-events-none">
+                      <div id="tunerNeedle" class="station-knob" style="left: 0%;">
+                        <svg class="station-knob-play" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                          <path d="M2.5 1.6L10.4 6L2.5 10.4V1.6Z"/>
+                        </svg>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -4004,10 +4006,11 @@
 
       const linerBtn = document.getElementById('klfLinerNotesBtn');
       const rerollBtn = document.getElementById('deckSkinRerollBtn');
+      const tunerBlock = document.getElementById('tunerControlsBlock');
+      const vfdStatus = document.getElementById('vfdStreamStatus');
       if (linerBtn) linerBtn.classList.toggle('hidden', !isKlfTape);
       if (rerollBtn) rerollBtn.classList.toggle('hidden', isKlfTape);
-
-      const vfdStatus = document.getElementById('vfdStreamStatus');
+      if (tunerBlock) tunerBlock.classList.toggle('hidden', isKlfTape);
       if (vfdStatus) {
         if (state.streamStatus === 'live') {
           vfdStatus.textContent = isKlfTape ? 'DAT PLAY' : 'ON AIR';
