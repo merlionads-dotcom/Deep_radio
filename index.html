@@ -1202,13 +1202,13 @@
       top: 0;
       bottom: 0;
       transform: translateX(-50%);
-      min-width: 24px;
+      min-width: 16px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: flex-end;
       gap: 2px;
-      padding: 0 2px;
+      padding: 0 1px;
       background: transparent;
       border: none;
       cursor: pointer;
@@ -1593,11 +1593,11 @@
               <!-- Current Live Radio Station Info -->
               <div class="text-center mb-3 px-2">
                 <h2 id="deckTrackTitle" class="text-[15.5px] font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)] truncate">
-                  Space
+                  Groove Salad
                 </h2>
                 <div class="deck-title-divider w-36 h-[1px] mx-auto my-1 bg-gradient-to-r from-transparent via-white/75 to-transparent"></div>
                 <p id="deckTrackArtist" class="text-[12px] text-white/85 drop-shadow-[0_1px_1px_rgba(0,0,0,0.35)] truncate">
-                  Эмбиент • SomaFM Space Station
+                  Эмбиент и чиллаут
                 </p>
               </div>
 
@@ -1742,9 +1742,9 @@
             <div onclick="openDeckView()" class="flex items-center gap-3 flex-1 min-w-0 cursor-pointer group">
               <div class="min-w-0 flex-1">
                 <div class="text-[13px] font-semibold text-white truncate group-hover:text-orange-200 transition">
-                  <span id="miniTrackTitle">Space</span>
+                  <span id="miniTrackTitle">Groove Salad</span>
                   <span class="font-normal text-white/60"> - </span>
-                  <span id="miniTrackArtist" class="font-normal text-white/75">Эмбиент • SomaFM Space Station</span>
+                  <span id="miniTrackArtist" class="font-normal text-white/75">Эмбиент и чиллаут</span>
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] text-white/50 mt-0.5">
                   <span id="miniTapeName" class="uppercase tracking-wider">88.5 FM</span>
@@ -2279,137 +2279,214 @@
 
     const RADIO_STATIONS = [
       {
-        id: 'st-space',
-        title: 'Space',
+        id: 'st-groovesalad',
+        title: 'Groove Salad',
         desc: {
-          ru: 'Эмбиент • SomaFM Space Station',
-          en: 'Ambient • SomaFM Space Station',
-          zh: '太空氛围 • SomaFM Space Station'
+          ru: 'Эмбиент и чиллаут',
+          en: 'Ambient & Chillout',
+          zh: '氛围与弛放'
         },
         freq: '88.5 FM',
-        tags: ['Ambient', 'Space'],
-        streamUrl: 'https://ice1.somafm.com/spacestation-128-mp3',
+        tags: ['Ambient', 'Chill'],
+        streamUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
         fallbackUrls: [
-          'https://ice2.somafm.com/spacestation-128-mp3',
-          'https://ice4.somafm.com/spacestation-128-mp3'
+          'https://ice1.somafm.com/groovesalad-128-mp3'
         ]
       },
       {
-        id: 'st-space-deep',
-        title: 'Space / Deep',
+        id: 'st-spacestation',
+        title: 'Space Station',
         desc: {
-          ru: 'Дрон и космос • SomaFM Drone Zone',
-          en: 'Drone & Deep Space • SomaFM Drone Zone',
-          zh: '深空无人机音景 • SomaFM Drone Zone'
+          ru: 'Космическая электроника',
+          en: 'Space Electronics',
+          zh: '太空电子'
         },
-        freq: '90.8 FM',
+        freq: '90.1 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice2.somafm.com/spacestation-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/spacestation-128-mp3'
+        ]
+      },
+      {
+        id: 'st-dronezone',
+        title: 'Drone Zone',
+        desc: {
+          ru: 'Глубокий эмбиент',
+          en: 'Deep Ambient',
+          zh: '深邃氛围'
+        },
+        freq: '91.6 FM',
         tags: ['Ambient', 'Space'],
         streamUrl: 'https://ice2.somafm.com/dronezone-128-mp3',
         fallbackUrls: [
-          'https://ice1.somafm.com/dronezone-256-mp3',
+          'https://ice1.somafm.com/dronezone-128-mp3'
+        ]
+      },
+      {
+        id: 'st-deepspaceone',
+        title: 'Deep Space One',
+        desc: {
+          ru: 'Космический эмбиент',
+          en: 'Space Ambient',
+          zh: '深空氛围'
+        },
+        freq: '93.2 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice2.somafm.com/deepspaceone-128-mp3',
+        fallbackUrls: [
           'https://ice1.somafm.com/deepspaceone-128-mp3'
         ]
       },
       {
-        id: 'st-progressive',
-        title: 'Progressive',
+        id: 'st-defcon',
+        title: 'DEF CON Radio',
         desc: {
-          ru: 'Электроника, чилл • SomaFM Groove Salad',
-          en: 'Electronic & Chill • SomaFM Groove Salad',
-          zh: '前卫电子与舒缓 • SomaFM Groove Salad'
+          ru: 'Техно и электроника для хакеров',
+          en: 'Hacker Techno & Electronics',
+          zh: '黑客科技舞曲与电子'
         },
-        freq: '93.2 FM',
-        tags: ['Chill', 'Ambient'],
-        streamUrl: 'https://ice2.somafm.com/groovesalad-128-mp3',
+        freq: '94.8 FM',
+        tags: ['Retro', 'Electronic'],
+        streamUrl: 'https://ice2.somafm.com/defcon-128-mp3',
         fallbackUrls: [
-          'https://ice1.somafm.com/groovesalad-128-mp3',
-          'https://ice6.somafm.com/groovesalad-128-mp3'
+          'https://ice1.somafm.com/defcon-128-mp3'
         ]
       },
       {
-        id: 'st-terra',
-        title: 'Terra',
+        id: 'st-thetrip',
+        title: 'The Trip',
         desc: {
-          ru: 'Этника, фолк • SomaFM Suburbs of Goa',
-          en: 'Ethnic & World • SomaFM Suburbs of Goa',
-          zh: '民族与世界音乐 • SomaFM Suburbs of Goa'
+          ru: 'Прогрессив-хаус и транс',
+          en: 'Progressive House & Trance',
+          zh: '前卫浩室与迷幻'
         },
-        freq: '95.6 FM',
-        tags: ['Ambient', 'Chill'],
-        streamUrl: 'https://ice1.somafm.com/suburbsofgoa-128-mp3',
+        freq: '96.4 FM',
+        tags: ['Retro', 'Electronic'],
+        streamUrl: 'https://ice2.somafm.com/thetrip-128-mp3',
         fallbackUrls: [
-          'https://ice2.somafm.com/suburbsofgoa-128-mp3',
-          'https://ice2.somafm.com/folkfwd-128-mp3'
+          'https://ice1.somafm.com/thetrip-128-mp3'
         ]
       },
       {
-        id: 'st-jazz-lounge',
-        title: 'Jazz / Lounge',
+        id: 'st-cliqhop',
+        title: 'Cliqhop IDM',
         desc: {
-          ru: 'Чилл и лаунж • Radio Record Chill',
-          en: 'Chill & Lounge • Radio Record Chill',
-          zh: '爵士与弛放 • Radio Record Chill'
+          ru: 'Экспериментальная электроника и IDM',
+          en: 'Experimental Electronics & IDM',
+          zh: '实验电子与 IDM'
         },
-        freq: '98.1 FM',
+        freq: '97.9 FM',
+        tags: ['Chill', 'Electronic'],
+        streamUrl: 'https://ice2.somafm.com/cliqhop-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/cliqhop-128-mp3'
+        ]
+      },
+      {
+        id: 'st-beatblender',
+        title: 'Beat Blender',
+        desc: {
+          ru: 'Дип-хаус и даунтемпо',
+          en: 'Deep House & Downtempo',
+          zh: '深邃浩室与慢拍'
+        },
+        freq: '99.5 FM',
         tags: ['Chill', 'Lounge'],
-        streamUrl: 'https://radiorecord.hostingradio.ru/chil96.aacp',
+        streamUrl: 'https://ice2.somafm.com/beatblender-128-mp3',
         fallbackUrls: [
-          'https://ice1.somafm.com/sonicuniverse-192-mp3'
+          'https://ice1.somafm.com/beatblender-128-mp3'
         ]
       },
       {
-        id: 'st-80s',
-        title: '80s',
+        id: 'st-fluid',
+        title: 'Fluid',
         desc: {
-          ru: 'Хиты 80-х • Retro Wave',
-          en: '80s Classics • Retro Wave',
-          zh: '80年代金曲 • 复古浪潮'
+          ru: 'Инструментальный хип-хоп и футуристический соул',
+          en: 'Instrumental Hip-Hop & Future Soul',
+          zh: '器乐嘻哈与未来灵魂乐'
         },
-        freq: '100.4 FM',
-        tags: ['Retro', '80s'],
-        streamUrl: 'https://radiorecord.hostingradio.ru/198096.aacp',
+        freq: '101.1 FM',
+        tags: ['Chill', 'Lounge'],
+        streamUrl: 'https://ice2.somafm.com/fluid-128-mp3',
         fallbackUrls: [
-          'https://ice1.somafm.com/u80s-128-mp3'
+          'https://ice1.somafm.com/fluid-128-mp3'
         ]
       },
       {
-        id: 'st-90s',
-        title: '90s',
+        id: 'st-darkzone',
+        title: 'Dark Zone',
         desc: {
-          ru: 'Хиты 90-х • Супердискотека',
-          en: '90s Hits • Eurodance & Classics',
-          zh: '90年代金曲 • 经典舞曲'
+          ru: 'Мрачный эмбиент и электроника',
+          en: 'Dark Ambient & Electronics',
+          zh: '黑暗氛围与电子'
         },
-        freq: '102.7 FM',
-        tags: ['Retro', '90s'],
-        streamUrl: 'https://radiorecord.hostingradio.ru/sd9096.aacp',
-        fallbackUrls: []
+        freq: '102.6 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice2.somafm.com/darkzone-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/darkzone-128-mp3'
+        ]
       },
       {
-        id: 'st-00s',
-        title: '00s',
+        id: 'st-synphaera',
+        title: 'Synphaera Radio',
         desc: {
-          ru: 'Хиты 2000-х • Нулевые FM',
-          en: '2000s Hits • Millennial FM',
-          zh: '2000年代金曲 • 千禧电台'
+          ru: 'Космический синт и электроника',
+          en: 'Space Synth & Electronics',
+          zh: '太空合成器与电子'
         },
-        freq: '105.1 FM',
-        tags: ['Retro', '00s'],
-        streamUrl: 'https://radiorecord.hostingradio.ru/200096.aacp',
-        fallbackUrls: []
+        freq: '104.2 FM',
+        tags: ['Ambient', 'Space'],
+        streamUrl: 'https://ice2.somafm.com/synphaera-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/synphaera-128-mp3'
+        ]
       },
       {
-        id: 'st-10s',
-        title: '10s',
+        id: 'st-lush',
+        title: 'Lush',
         desc: {
-          ru: 'Хиты 2010-х • Big Hits',
-          en: '2010s Hits • Big Hits',
-          zh: '2010年代金曲 • 热门金曲'
+          ru: 'Электроника с женским вокалом',
+          en: 'Sensuous Female Vocals & Electronics',
+          zh: '女声电子与梦幻流行'
         },
-        freq: '107.6 FM',
-        tags: ['Retro', '10s'],
-        streamUrl: 'https://radiorecord.hostingradio.ru/bighits96.aacp',
-        fallbackUrls: []
+        freq: '105.5 FM',
+        tags: ['Chill', 'Lounge'],
+        streamUrl: 'https://ice2.somafm.com/lush-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/lush-128-mp3'
+        ]
+      },
+      {
+        id: 'st-secretagent',
+        title: 'Secret Agent',
+        desc: {
+          ru: 'Лаунж и шпионский джаз',
+          en: 'Lounge & Spy Jazz',
+          zh: '弛放与间谍爵士'
+        },
+        freq: '106.8 FM',
+        tags: ['Chill', 'Lounge', 'Retro'],
+        streamUrl: 'https://ice2.somafm.com/secretagent-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/secretagent-128-mp3'
+        ]
+      },
+      {
+        id: 'st-vaporwaves',
+        title: 'Vaporwaves',
+        desc: {
+          ru: 'Вейпорвейв и синтвейв',
+          en: 'Vaporwave & Synthwave',
+          zh: '蒸汽波与合成器浪潮'
+        },
+        freq: '107.9 FM',
+        tags: ['Retro', 'Electronic'],
+        streamUrl: 'https://ice2.somafm.com/vaporwaves-128-mp3',
+        fallbackUrls: [
+          'https://ice1.somafm.com/vaporwaves-128-mp3'
+        ]
       }
     ];
 
@@ -2578,7 +2655,7 @@
       isSecretMode: loadSavedSecretMode(),
       isSecretOverdrive: false,
       activeTab: 'deck',
-      currentStationId: 'st-space',
+      currentStationId: 'st-groovesalad',
       isPlaying: false,
       streamStatus: 'standby',
       airTimeSeconds: 0,
@@ -2586,7 +2663,7 @@
       shufflePlayedIds: new Set(),
       tapeWarmth: false,
       mechanicalSfx: loadSavedSfxEnabled(),
-      favorites: loadSavedSet('cloud_deep_radio_favs_v1', ['st-space', 'st-progressive', 'st-90s']),
+      favorites: loadSavedSet('cloud_deep_radio_favs_v1', ['st-groovesalad', 'st-spacestation', 'st-vaporwaves']),
       searchMood: '',
       isScrubbing: false,
       isQueueOpen: false,
@@ -3477,10 +3554,10 @@
         };
       }
 
-      const key = station ? station.id : 'st-space';
+      const key = station ? station.id : 'st-groovesalad';
       const rerollCount = state.designOverrides[key] || 0;
 
-      if (station && station.id === 'st-space' && rerollCount === 0) {
+      if (station && station.id === 'st-groovesalad' && rerollCount === 0) {
         return {
           shell: SHELL_MATERIALS[0],
           palette: LABEL_PALETTES[0],
@@ -4684,7 +4761,7 @@
      */
     function buildDirectStationShareUrl(station) {
       const st = station || getCurrentStation();
-      const rawId = st && st.id ? String(st.id) : 'st-space';
+      const rawId = st && st.id ? String(st.id) : 'st-groovesalad';
       const paramValue = rawId.startsWith('station_') ? rawId : `station_${rawId}`;
       return `${APP_DIRECT_URL}?startapp=${encodeURIComponent(paramValue)}`;
     }
